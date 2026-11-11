@@ -58,6 +58,9 @@ export function LoginPage() {
           <Link className="text-blue-600 hover:underline" to="/register">
             {t("auth:noAccount")}
           </Link>
+          <Link className="text-blue-600 hover:underline" to="/forgot-password">
+            {t("auth:forgotPassword")}
+          </Link>
         </div>
       </form>
     </AuthLayout>

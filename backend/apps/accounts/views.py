@@ -7,7 +7,13 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.accounts.serializers import MeSerializer, RegisterSerializer, UserSerializer
+from apps.accounts.serializers import (
+    MeSerializer,
+    PasswordChangeSerializer,
+    RegisterSerializer,
+    UserSerializer,
+)
+from apps.accounts.services import change_password
 from common.schema import ErrorResponseSerializer
 
 
@@ -102,3 +108,21 @@ class MeView(generics.RetrieveUpdateAPIView):
     )
     def patch(self, request, *args, **kwargs):
         return super().patch(request, *args, **kwargs)
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        tags=["Auth"],
+        summary="Change the password",
+        description="Requires the current password. All refresh tokens of the user are "
+        "blacklisted, so every session must log in again.",
+        request=PasswordChangeSerializer,
+        responses={204: None, 400: ErrorResponseSerializer, 401: ErrorResponseSerializer},
+    )
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        change_password(user=request.user, new_password=serializer.validated_data["new_password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)

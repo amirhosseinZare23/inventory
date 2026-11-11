@@ -58,3 +58,28 @@ class RegisterSerializer(serializers.Serializer):
 
     def to_representation(self, instance):
         return UserSerializer(instance).data
+
+
+def _validate_new_password(password, user):
+    try:
+        password_validation.validate_password(password, user=user)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError(
+            [serializers.ErrorDetail(m, code="password_invalid") for m in exc.messages]
+        ) from exc
+    return password
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    old_password = serializers.CharField(write_only=True, style={"input_type": "password"})
+    new_password = serializers.CharField(write_only=True, style={"input_type": "password"})
+
+    def validate_old_password(self, value):
+        if not self.context["request"].user.check_password(value):
+            raise serializers.ValidationError(
+                "The current password is not correct.", code="invalid_password"
+            )
+        return value
+
+    def validate_new_password(self, value):
+        return _validate_new_password(value, self.context["request"].user)

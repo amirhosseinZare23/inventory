@@ -7,7 +7,7 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.accounts.serializers import RegisterSerializer, UserSerializer
+from apps.accounts.serializers import MeSerializer, RegisterSerializer, UserSerializer
 from common.schema import ErrorResponseSerializer
 
 
@@ -78,3 +78,27 @@ class LogoutView(APIView):
                 {"refresh": [serializers.ErrorDetail(str(exc), code="invalid_token")]}
             ) from exc
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=["Users"])
+class MeView(generics.RetrieveUpdateAPIView):
+    serializer_class = MeSerializer
+    permission_classes = [IsAuthenticated]
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_object(self):
+        return self.request.user
+
+    @extend_schema(
+        summary="Get the current user", responses={200: MeSerializer, 401: ErrorResponseSerializer}
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
+
+    @extend_schema(
+        summary="Update the current user",
+        description="Only `full_name` and `preferred_language` (`fa` or `en`) can be changed.",
+        responses={200: MeSerializer, 400: ErrorResponseSerializer, 401: ErrorResponseSerializer},
+    )
+    def patch(self, request, *args, **kwargs):
+        return super().patch(request, *args, **kwargs)

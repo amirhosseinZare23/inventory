@@ -13,6 +13,15 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class MeSerializer(serializers.ModelSerializer):
+    """The current user. Email cannot be changed here."""
+
+    class Meta:
+        model = User
+        fields = ["id", "email", "full_name", "preferred_language"]
+        read_only_fields = ["id", "email"]
+
+
 class RegisterSerializer(serializers.Serializer):
     email = serializers.EmailField()
     full_name = serializers.CharField(max_length=150, required=False, allow_blank=True)

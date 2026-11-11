@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Node
+node_modules/
+dist/
+
+# Environment
+.env
+.env.production
+
+# Editors
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Django runtime files
+backend/media/
+backend/staticfiles/
+
+# Local backups
+backups/

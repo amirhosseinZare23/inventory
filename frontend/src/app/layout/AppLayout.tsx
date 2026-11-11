@@ -1,11 +1,16 @@
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import { Button } from "@/components/form";
+import { useAuth } from "@/features/auth/AuthProvider";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { navItems } from "./navigation";
 
 export function AppLayout() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(["common", "auth"]);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900">
@@ -31,6 +36,20 @@ export function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 py-3">
           <LanguageSwitcher />
+          {user && (
+            <>
+              <span className="text-sm text-gray-700">{user.full_name || user.email}</span>
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  await logout();
+                  navigate("/login", { replace: true });
+                }}
+              >
+                {t("auth:logout")}
+              </Button>
+            </>
+          )}
         </header>
         <main className="flex-1 p-6">
           <Outlet />

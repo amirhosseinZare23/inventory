@@ -1,0 +1,35 @@
+{
+  "appName": "مدیریت موجودی",
+  "language": "زبان",
+  "languages": {
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "nav": {
+    "dashboard": "داشبورد"
+  },
+  "home": {
+    "apiStatus": "وضعیت سرویس",
+    "ok": "فعال",
+    "unreachable": "در دسترس نیست",
+    "sampleNumber": "نمونه عدد",
+    "sampleDate": "نمونه تاریخ"
+  },
+  "actions": {
+    "save": "ذخیره",
+    "cancel": "انصراف",
+    "edit": "ویرایش",
+    "delete": "حذف",
+    "search": "جستجو",
+    "create": "ایجاد",
+    "close": "بستن",
+    "confirm": "تأیید",
+    "back": "بازگشت"
+  },
+  "status": {
+    "active": "فعال",
+    "inactive": "غیرفعال",
+    "loading": "در حال بارگذاری...",
+    "empty": "موردی یافت نشد"
+  }
+}

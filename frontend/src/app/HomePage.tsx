@@ -1,23 +1,37 @@
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 import { rootApi } from "@/api/client";
 import type { components } from "@/api/schema";
+import { formatDate, formatNumber } from "@/lib/format";
 
 type Health = components["schemas"]["Health"];
 
 export function HomePage() {
+  const { t, i18n } = useTranslation();
   const health = useQuery({
     queryKey: ["health"],
     queryFn: async () => (await rootApi.get<Health>("/health/")).data,
   });
 
+  const status = health.isLoading
+    ? t("status.loading")
+    : health.data?.status === "ok"
+      ? t("home.ok")
+      : t("home.unreachable");
+
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <h1 className="mb-4 text-2xl font-bold">Inventory</h1>
+    <section className="max-w-xl space-y-3">
+      <h1 className="text-2xl font-bold">{t("nav.dashboard")}</h1>
       <p>
-        API:{" "}
-        {health.isLoading ? "..." : health.isError ? "unreachable" : health.data?.status}
+        {t("home.apiStatus")}: <strong>{status}</strong>
       </p>
-    </main>
+      <p>
+        {t("home.sampleNumber")}: {formatNumber(1234567.5, i18n.language)}
+      </p>
+      <p>
+        {t("home.sampleDate")}: {formatDate(new Date(), i18n.language)}
+      </p>
+    </section>
   );
 }

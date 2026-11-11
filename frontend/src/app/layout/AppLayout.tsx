@@ -1,0 +1,41 @@
+import { useTranslation } from "react-i18next";
+import { NavLink, Outlet } from "react-router-dom";
+
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { navItems } from "./navigation";
+
+export function AppLayout() {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex min-h-screen bg-gray-50 text-gray-900">
+      <aside className="w-60 shrink-0 border-e border-gray-200 bg-white">
+        <div className="px-4 py-5 text-lg font-bold">{t("appName")}</div>
+        <nav className="flex flex-col gap-1 px-2">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/"}
+              className={({ isActive }) =>
+                `rounded px-3 py-2 text-sm ${
+                  isActive ? "bg-blue-50 font-semibold text-blue-700" : "hover:bg-gray-100"
+                }`
+              }
+            >
+              {t(item.label)}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 py-3">
+          <LanguageSwitcher />
+        </header>
+        <main className="flex-1 p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

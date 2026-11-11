@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Inventory Management API
+  version: 1.0.0
+  description: Multi-tenant inventory management backend.
+paths:
+  /api/health/:
+    get:
+      operationId: api_health_retrieve
+      description: Returns `ok` when the API and its database are reachable. Returns
+        503 when a dependency is down.
+      summary: Check service health
+      tags:
+      - System
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStatusEnum'
+        database:
+          $ref: '#/components/schemas/HealthStatusEnum'
+      required:
+      - database
+      - status
+    HealthStatusEnum:
+      enum:
+      - ok
+      - error
+      type: string
+      description: |-
+        * `ok` - ok
+        * `error` - error
+tags:
+- name: System
+  description: Health and service status

@@ -1,0 +1,35 @@
+{
+  "appName": "Inventory Management",
+  "language": "Language",
+  "languages": {
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "nav": {
+    "dashboard": "Dashboard"
+  },
+  "home": {
+    "apiStatus": "Service status",
+    "ok": "Running",
+    "unreachable": "Unreachable",
+    "sampleNumber": "Sample number",
+    "sampleDate": "Sample date"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "create": "Create",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "loading": "Loading...",
+    "empty": "Nothing found"
+  }
+}

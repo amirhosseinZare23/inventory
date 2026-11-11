@@ -40,6 +40,12 @@ docs/       Plan, design references and per-phase commit instructions
 - The env is shared with other projects (it contains ROS/Gazebo packages). Install only what `backend/requirements/*.txt` lists. Never run `pip uninstall` or `pip install --upgrade` on packages this project does not list.
 - Target Python 3.11 everywhere: ruff `target-version = "py311"`, Docker images `python:3.11-slim`.
 
+## Network
+
+- Direct downloads from PyPI time out on this machine. Route pip, npm and Docker builds through the local HTTP proxy `http://127.0.0.1:2081` (Nekoray).
+- Host: `HTTP_PROXY=http://127.0.0.1:2081 HTTPS_PROXY=http://127.0.0.1:2081 pip install ...` (same for `npm install`).
+- Images: `docker build --network host --build-arg HTTP_PROXY=http://127.0.0.1:2081 --build-arg HTTPS_PROXY=http://127.0.0.1:2081 -t inventory-backend backend`, then `docker compose up -d` without `--build`.
+
 ## Common commands
 
 ```bash

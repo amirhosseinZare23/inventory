@@ -134,6 +134,8 @@ SPECTACULAR_SETTINGS = {
     },
     "TAGS": [
         {"name": "System", "description": "Health and service status"},
+        {"name": "Auth", "description": "Registration, tokens and passwords"},
+        {"name": "Users", "description": "Current user profile"},
     ],
 }
 

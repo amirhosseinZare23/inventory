@@ -1,3 +1,7 @@
 """Routes of API version 1. Each app adds its own `urls.py` here."""
 
-urlpatterns = []
+from django.urls import include, path
+
+urlpatterns = [
+    path("", include("apps.accounts.urls")),
+]

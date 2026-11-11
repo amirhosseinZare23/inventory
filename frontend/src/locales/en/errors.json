@@ -20,6 +20,8 @@
     "max_value": "The value is too large.",
     "max_length": "The value is too long.",
     "does_not_exist": "The selected item does not exist.",
-    "null": "This field is required."
+    "null": "This field is required.",
+    "password_invalid": "The password is not valid (too short, too common or only digits).",
+    "invalid_choice": "The selected option is not valid."
   }
 }

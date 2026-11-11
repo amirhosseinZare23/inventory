@@ -1,11 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import { api } from "@/api/client";
+import { Button } from "@/components/form";
+import { type CurrentUser, useAuth } from "@/features/auth/AuthProvider";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { navItems } from "./navigation";
 
 export function AppLayout() {
-  const { t } = useTranslation();
+  const { t } = useTranslation(["common", "auth"]);
+  const { user, logout, setUser } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-900">
@@ -30,7 +36,31 @@ export function AppLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 py-3">
-          <LanguageSwitcher />
+          <LanguageSwitcher
+            onChange={(language) => {
+              // Remember the choice in the profile so it follows the user to other devices.
+              void api
+                .patch<CurrentUser>("/users/me/", { preferred_language: language })
+                .then((response) => setUser(response.data))
+                .catch(() => undefined);
+            }}
+          />
+          {user && (
+            <>
+              <Link to="/profile" className="text-sm text-gray-700 hover:underline">
+                {user.full_name || user.email}
+              </Link>
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  await logout();
+                  navigate("/login", { replace: true });
+                }}
+              >
+                {t("auth:logout")}
+              </Button>
+            </>
+          )}
         </header>
         <main className="flex-1 p-6">
           <Outlet />

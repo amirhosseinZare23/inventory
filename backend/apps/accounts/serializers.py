@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from apps.accounts.models import User, UserManager
-from apps.accounts.services import register_user
+from apps.accounts.services import get_user_from_uid, register_user
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -83,3 +83,29 @@ class PasswordChangeSerializer(serializers.Serializer):
 
     def validate_new_password(self, value):
         return _validate_new_password(value, self.context["request"].user)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(write_only=True, style={"input_type": "password"})
+
+    def validate(self, attrs):
+        user = get_user_from_uid(attrs["uid"])
+        _validate_password_field(attrs["new_password"], user)
+        return attrs
+
+
+def _validate_password_field(password, user):
+    try:
+        _validate_new_password(password, user)
+    except serializers.ValidationError as exc:
+        raise serializers.ValidationError({"new_password": exc.detail}) from exc
+
+
+class DetailSerializer(serializers.Serializer):
+    detail = serializers.CharField()

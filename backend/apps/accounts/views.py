@@ -8,12 +8,21 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from apps.accounts.serializers import (
+    DetailSerializer,
     MeSerializer,
     PasswordChangeSerializer,
+    PasswordResetConfirmSerializer,
+    PasswordResetRequestSerializer,
     RegisterSerializer,
     UserSerializer,
 )
-from apps.accounts.services import change_password
+from apps.accounts.services import (
+    InvalidResetTokenError,
+    change_password,
+    confirm_password_reset,
+    request_password_reset,
+)
+from common.exceptions import BusinessError
 from common.schema import ErrorResponseSerializer
 
 
@@ -125,4 +134,54 @@ class PasswordChangeView(APIView):
         serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)
         change_password(user=request.user, new_password=serializer.validated_data["new_password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(
+        tags=["Auth"],
+        summary="Request a password reset email",
+        description="Always returns 200 with the same body, whether or not the email "
+        "belongs to a user, so registered emails cannot be discovered.",
+        auth=[],
+        request=PasswordResetRequestSerializer,
+        responses={200: DetailSerializer, 400: ErrorResponseSerializer},
+    )
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        request_password_reset(email=serializer.validated_data["email"])
+        return Response({"detail": "If the email is registered, a reset link has been sent."})
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    @extend_schema(
+        tags=["Auth"],
+        summary="Set a new password with a reset token",
+        description="`uid` and `token` come from the link in the reset email. A token "
+        "works once and expires after one hour.",
+        auth=[],
+        request=PasswordResetConfirmSerializer,
+        responses={204: None, 400: ErrorResponseSerializer},
+    )
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            confirm_password_reset(
+                uid=data["uid"], token=data["token"], new_password=data["new_password"]
+            )
+        except InvalidResetTokenError as exc:
+            raise BusinessError(
+                "The reset link is invalid or has expired.",
+                code="invalid_token",
+                status_code=status.HTTP_400_BAD_REQUEST,
+            ) from exc
         return Response(status=status.HTTP_204_NO_CONTENT)

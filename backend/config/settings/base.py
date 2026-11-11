@@ -119,6 +119,11 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
+# Links in emails point to the frontend.
+FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:8080")
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Inventory <no-reply@localhost>")
+PASSWORD_RESET_TIMEOUT = 60 * 60  # one hour
+
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),

@@ -41,13 +41,18 @@ class RegisterView(generics.CreateAPIView):
     authentication_classes = []
 
 
+class TokenPairSerializer(serializers.Serializer):
+    access = serializers.CharField(help_text="Access token, valid for 15 minutes.")
+    refresh = serializers.CharField(help_text="Refresh token, valid for 7 days.")
+
+
 @extend_schema(
     tags=["Auth"],
     summary="Log in and obtain tokens",
     description="Returns a short-lived `access` token (15 minutes) and a `refresh` token "
     "(7 days). Send the access token as `Authorization: Bearer <access>`.",
     auth=[],
-    responses={401: ErrorResponseSerializer},
+    responses={200: TokenPairSerializer, 401: ErrorResponseSerializer},
 )
 class TokenView(TokenObtainPairView):
     pass
@@ -59,7 +64,7 @@ class TokenView(TokenObtainPairView):
     description="Returns a new access token and a new refresh token. The refresh token "
     "that was sent is blacklisted and cannot be used again.",
     auth=[],
-    responses={401: ErrorResponseSerializer},
+    responses={200: TokenPairSerializer, 401: ErrorResponseSerializer},
 )
 class TokenRefresh(TokenRefreshView):
     pass

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     # Project apps
     "common",
     "apps.accounts",
+    "apps.organizations",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

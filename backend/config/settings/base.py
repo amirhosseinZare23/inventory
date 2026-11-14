@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.sales",
     "apps.transfers",
     "apps.audit",
+    "apps.reports",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -176,6 +177,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Sales", "description": "Sales orders and dispatching goods"},
         {"name": "Transfers", "description": "Stock transfers between warehouses"},
         {"name": "Audit", "description": "Activity log of the organization"},
+        {"name": "Reports", "description": "Inventory, movement, purchase and sales reports"},
     ],
 }
 

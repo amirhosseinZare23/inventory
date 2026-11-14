@@ -3047,6 +3047,115 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/reports/inventory-valuation/:
+    get:
+      operationId: reports_inventory_valuation_retrieve
+      description: 'Stock value per product and per warehouse, and the total. Value
+        = quantity x the product''s current purchase price. Roles: OWNER, ADMIN, MANAGER,
+        VIEWER.'
+      summary: Inventory valuation
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValuationReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/stock-movements/:
+    get:
+      operationId: reports_stock_movements_retrieve
+      description: 'Quantity in, out and net per product for a date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Stock movement report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/sales/:
     get:
       operationId: sales_list
@@ -5488,6 +5597,53 @@ components:
       - email
       - full_name
       - id
+    MovementReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementReportItem'
+      required:
+      - date_from
+      - date_to
+      - items
+    MovementReportItem:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        total_in:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        total_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+      required:
+      - name
+      - net
+      - product
+      - sku
+      - total_in
+      - total_out
     MovementTypeEnum:
       enum:
       - INITIAL
@@ -7313,6 +7469,71 @@ components:
       - full_name
       - id
       - preferred_language
+    ValuationItem:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - name
+      - product
+      - quantity
+      - sku
+      - unit_cost
+      - value
+    ValuationReport:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValuationItem'
+        warehouses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValuationWarehouse'
+        total_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - items
+      - total_value
+      - warehouses
+    ValuationWarehouse:
+      type: object
+      properties:
+        warehouse:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - code
+      - name
+      - value
+      - warehouse
     Warehouse:
       type: object
       description: |-
@@ -7437,3 +7658,5 @@ tags:
   description: Stock transfers between warehouses
 - name: Audit
   description: Activity log of the organization
+- name: Reports
+  description: Inventory, movement, purchase and sales reports

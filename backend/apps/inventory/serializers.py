@@ -89,3 +89,13 @@ class InventoryBalanceSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
+
+
+class ProductStockSerializer(serializers.ModelSerializer):
+    unit = UnitSummarySerializer(read_only=True)
+    total_quantity = serializers.DecimalField(max_digits=14, decimal_places=3, read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ["id", "sku", "name", "unit", "minimum_stock", "total_quantity", "is_active"]
+        read_only_fields = fields

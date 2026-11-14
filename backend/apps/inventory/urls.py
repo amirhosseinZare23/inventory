@@ -11,5 +11,7 @@ router.register("inventory", views.InventoryBalanceViewSet, basename="inventory-
 
 urlpatterns = [
     path("inventory/adjustments/", views.AdjustmentView.as_view(), name="inventory-adjustments"),
+    path("inventory/summary/", views.InventorySummaryView.as_view(), name="inventory-summary"),
+    path("inventory/low-stock/", views.LowStockView.as_view(), name="inventory-low-stock"),
     *router.urls,
 ]

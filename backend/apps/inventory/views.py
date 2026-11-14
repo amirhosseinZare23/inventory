@@ -4,10 +4,16 @@ from rest_framework.response import Response
 
 from apps.inventory.filters import BalanceFilter, MovementFilter
 from apps.inventory.models import StockMovement
-from apps.inventory.selectors import balance_list, movement_list
+from apps.inventory.selectors import (
+    balance_list,
+    inventory_summary,
+    low_stock_products,
+    movement_list,
+)
 from apps.inventory.serializers import (
     AdjustmentSerializer,
     InventoryBalanceSerializer,
+    ProductStockSerializer,
     StockMovementSerializer,
 )
 from apps.inventory.services import adjust_stock
@@ -125,3 +131,33 @@ class StockMovementViewSet(OrganizationScopedMixin, mixins.ListModelMixin, views
     filterset_class = MovementFilter
     search_fields = ["product__name", "product__sku", "note"]
     ordering_fields = ["created_at"]
+
+
+class _ProductStockView(OrganizationScopedMixin, generics.ListAPIView):
+    serializer_class = ProductStockSerializer
+    role_map = {"default": ANY_MEMBER}
+    search_fields = ["name", "sku"]
+    ordering_fields = ["name", "sku", "total_quantity"]
+    filterset_fields = []
+
+
+@extend_schema(
+    tags=["Inventory"],
+    summary="Total stock per product",
+    description="Every product with its quantity summed over all warehouses. Products "
+    "without stock appear with 0.",
+    responses={200: ProductStockSerializer, **READ_ERRORS},
+)
+class InventorySummaryView(_ProductStockView):
+    queryset = inventory_summary()
+
+
+@extend_schema(
+    tags=["Inventory"],
+    summary="Products below minimum stock",
+    description="Active products whose total quantity over all warehouses is below "
+    "`minimum_stock`. Products with a minimum of 0 are never listed.",
+    responses={200: ProductStockSerializer, **READ_ERRORS},
+)
+class LowStockView(_ProductStockView):
+    queryset = low_stock_products()

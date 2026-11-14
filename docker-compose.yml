@@ -20,21 +20,52 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   backend:
     build:
       context: ./backend
       args:
         REQUIREMENTS: development
     env_file: .env
-    environment:
+    environment: &backend-env
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
     volumes:
       - ./backend:/app
-    depends_on:
+    depends_on: &backend-deps
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
+
+  worker:
+    image: inventory-backend
+    env_file: .env
+    environment: *backend-env
+    volumes:
+      - ./backend:/app
+    depends_on: *backend-deps
+    command: celery -A config worker -l info
+
+  beat:
+    image: inventory-backend
+    env_file: .env
+    environment: *backend-env
+    volumes:
+      - ./backend:/app
+    depends_on: *backend-deps
+    command: celery -A config beat -l info --schedule /tmp/celerybeat-schedule
 
   frontend:
     build:

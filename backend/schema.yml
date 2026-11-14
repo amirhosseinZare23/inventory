@@ -7,8 +7,10 @@ paths:
   /api/health/:
     get:
       operationId: api_health_retrieve
-      description: Returns `ok` when the API and its database are reachable. Returns
-        503 when a dependency is down.
+      description: Returns `ok` when the API, the database and Redis are reachable.
+        Returns 503 when the database is down; Redis problems are reported but do
+        not make the API unhealthy, because only background work and caching depend
+        on it.
       summary: Check service health
       tags:
       - System
@@ -5591,8 +5593,11 @@ components:
           $ref: '#/components/schemas/HealthStatusEnum'
         database:
           $ref: '#/components/schemas/HealthStatusEnum'
+        redis:
+          $ref: '#/components/schemas/HealthStatusEnum'
       required:
       - database
+      - redis
       - status
     HealthStatusEnum:
       enum:

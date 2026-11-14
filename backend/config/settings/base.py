@@ -160,6 +160,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Warehouses", "description": "Warehouses of the organization"},
         {"name": "Categories", "description": "Product categories (a tree)"},
         {"name": "Units", "description": "Units of measurement"},
+        {"name": "Products", "description": "Products (SKUs) of the organization"},
     ],
 }
 

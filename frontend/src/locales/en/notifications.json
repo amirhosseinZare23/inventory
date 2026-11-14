@@ -1,0 +1,16 @@
+{
+  "title": "Notifications",
+  "markAllRead": "Mark all as read",
+  "empty": "No notifications.",
+  "types": {
+    "LOW_STOCK": "Stock of {{name}} ({{sku}}) is {{total}}, below its minimum of {{minimum}}.",
+    "LOW_STOCK_DIGEST": "{{count}} products are below their minimum stock.",
+    "EXPORT_READY": "The Excel file \"{{report}}\" is ready to download."
+  },
+  "reports": {
+    "inventory": "Inventory valuation",
+    "movements": "Stock movements",
+    "purchases": "Purchases",
+    "sales": "Sales"
+  }
+}

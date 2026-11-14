@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
 import type { components } from "@/api/schema";
 import { ActiveBadge, Code } from "@/components/badges";
 import { CrudPage } from "@/components/CrudPage";
 import type { Column } from "@/components/DataTable";
 import { inputClass } from "@/components/form";
-import { ROLE_SETS } from "@/features/organizations/OrganizationProvider";
+import { Can, ROLE_SETS } from "@/features/organizations/OrganizationProvider";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useOptions } from "@/lib/resource";
 
@@ -38,6 +39,14 @@ export function ProductsPage() {
   ];
 
   return (
+    <>
+      <Can roles={ROLE_SETS.MANAGER_UP}>
+        <div className="mb-2 flex justify-end">
+          <Link to="/products/import" className="text-sm text-blue-600 hover:underline">
+            {t("import")}
+          </Link>
+        </div>
+      </Can>
     <CrudPage<Product>
       resource="products"
       title={t("title")}
@@ -65,5 +74,6 @@ export function ProductsPage() {
       )}
       renderForm={(product, onDone) => <ProductForm product={product} onDone={onDone} />}
     />
+    </>
   );
 }

@@ -12,6 +12,8 @@ import { PageHeader, Toolbar } from "@/components/ListToolbar";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useOptions } from "@/lib/resource";
 
+import { ExportButton } from "./ExportButton";
+
 type Warehouse = components["schemas"]["Warehouse"];
 type Valuation = components["schemas"]["ValuationReport"];
 type Movements = components["schemas"]["MovementReport"];
@@ -20,6 +22,12 @@ type Sales = components["schemas"]["SalesReport"];
 
 const TABS = ["valuation", "movements", "purchases", "sales"] as const;
 type Tab = (typeof TABS)[number];
+const EXPORT_KIND: Record<Tab, string> = {
+  valuation: "inventory",
+  movements: "movements",
+  purchases: "purchases",
+  sales: "sales",
+};
 
 const ENDPOINT: Record<Tab, string> = {
   valuation: "/reports/inventory-valuation/",
@@ -87,7 +95,10 @@ export function ReportsPage() {
 
   return (
     <section className="space-y-4">
-      <PageHeader title={t("title")} />
+      <PageHeader
+        title={t("title")}
+        actions={<ExportButton key={tab} report={EXPORT_KIND[tab]} filters={params} />}
+      />
       <div className="flex flex-wrap gap-2 border-b border-gray-200">
         {TABS.map((name) => (
           <button key={name} type="button" className={tabClass(tab === name)} onClick={() => setTab(name)}>

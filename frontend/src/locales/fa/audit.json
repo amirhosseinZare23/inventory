@@ -27,6 +27,7 @@
     "SALE_CANCELLED": "لغو سفارش فروش",
     "TRANSFER_SHIPPED": "ارسال انتقال",
     "TRANSFER_RECEIVED": "دریافت انتقال",
-    "TRANSFER_CANCELLED": "لغو انتقال"
+    "TRANSFER_CANCELLED": "لغو انتقال",
+    "PRODUCTS_IMPORTED": "ورود گروهی کالا"
   }
 }

@@ -27,5 +27,18 @@
   "editUnit": "ویرایش واحد",
   "unitName": "نام واحد",
   "unitSymbol": "نماد",
-  "deleteUnitTitle": "این واحد حذف شود؟"
+  "deleteUnitTitle": "این واحد حذف شود؟",
+  "import": "ورود از فایل",
+  "importTitle": "ورود کالا از فایل CSV",
+  "importHelp": "یک فایل CSV با کدگذاری UTF-8 و این ستون‌ها بارگذاری کنید. دسته‌بندی و واحد باید از قبل با همین نام تعریف شده باشند.",
+  "upload": "بارگذاری",
+  "row": "ردیف",
+  "problems": "خطاها",
+  "importSummary": "{{total}} ردیف، {{created}} کالا ایجاد شد، {{failed}} ردیف خطا داشت.",
+  "importStatus": {
+    "PENDING": "در صف",
+    "RUNNING": "در حال پردازش",
+    "DONE": "انجام شد",
+    "FAILED": "ناموفق"
+  }
 }

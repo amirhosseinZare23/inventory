@@ -27,5 +27,18 @@
   "editUnit": "Edit unit",
   "unitName": "Unit name",
   "unitSymbol": "Symbol",
-  "deleteUnitTitle": "Delete this unit?"
+  "deleteUnitTitle": "Delete this unit?",
+  "import": "Import from file",
+  "importTitle": "Import products from CSV",
+  "importHelp": "Upload a UTF-8 CSV file with these columns. Categories and units must already exist with the same names.",
+  "upload": "Upload",
+  "row": "Row",
+  "problems": "Problems",
+  "importSummary": "{{total}} rows, {{created}} products created, {{failed}} rows had errors.",
+  "importStatus": {
+    "PENDING": "Queued",
+    "RUNNING": "Processing",
+    "DONE": "Done",
+    "FAILED": "Failed"
+  }
 }

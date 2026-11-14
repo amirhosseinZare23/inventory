@@ -27,6 +27,7 @@
     "SALE_CANCELLED": "Sale cancelled",
     "TRANSFER_SHIPPED": "Transfer shipped",
     "TRANSFER_RECEIVED": "Transfer received",
-    "TRANSFER_CANCELLED": "Transfer cancelled"
+    "TRANSFER_CANCELLED": "Transfer cancelled",
+    "PRODUCTS_IMPORTED": "Products imported"
   }
 }

@@ -1,9 +1,11 @@
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.accounts.models import User, UserManager
 from apps.accounts.services import get_user_from_uid, register_user
+from apps.organizations.serializers import MyMembershipSerializer
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -14,12 +16,23 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class MeSerializer(serializers.ModelSerializer):
-    """The current user. Email cannot be changed here."""
+    """The current user and the organizations they belong to. Email cannot be changed here."""
+
+    memberships = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "full_name", "preferred_language"]
-        read_only_fields = ["id", "email"]
+        fields = ["id", "email", "full_name", "preferred_language", "memberships"]
+        read_only_fields = ["id", "email", "memberships"]
+
+    @extend_schema_field(MyMembershipSerializer(many=True))
+    def get_memberships(self, user):
+        memberships = (
+            user.memberships.filter(is_active=True, organization__is_active=True)
+            .select_related("organization")
+            .order_by("organization__name")
+        )
+        return MyMembershipSerializer(memberships, many=True).data
 
 
 class RegisterSerializer(serializers.Serializer):

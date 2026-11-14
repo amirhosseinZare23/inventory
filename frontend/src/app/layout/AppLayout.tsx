@@ -4,6 +4,8 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
 import { Button } from "@/components/form";
 import { type CurrentUser, useAuth } from "@/features/auth/AuthProvider";
+import { hasRole, useRole } from "@/features/organizations/OrganizationProvider";
+import { OrganizationSwitcher } from "@/features/organizations/OrganizationSwitcher";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { navItems } from "./navigation";
@@ -11,6 +13,7 @@ import { navItems } from "./navigation";
 export function AppLayout() {
   const { t } = useTranslation(["common", "auth"]);
   const { user, logout, setUser } = useAuth();
+  const role = useRole();
   const navigate = useNavigate();
 
   return (
@@ -18,7 +21,9 @@ export function AppLayout() {
       <aside className="w-60 shrink-0 border-e border-gray-200 bg-white">
         <div className="px-4 py-5 text-lg font-bold">{t("appName")}</div>
         <nav className="flex flex-col gap-1 px-2">
-          {navItems.map((item) => (
+          {navItems
+            .filter((item) => !item.roles || hasRole(role, item.roles))
+            .map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -36,6 +41,9 @@ export function AppLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 py-3">
+          <div className="me-auto">
+            <OrganizationSwitcher />
+          </div>
           <LanguageSwitcher
             onChange={(language) => {
               // Remember the choice in the profile so it follows the user to other devices.

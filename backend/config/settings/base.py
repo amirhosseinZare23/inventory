@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     # Project apps
     "common",
     "apps.accounts",
+    "apps.organizations",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -116,7 +117,7 @@ REST_FRAMEWORK = {
     ],
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "COERCE_DECIMAL_TO_STRING": True,
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "common.schema.AutoSchema",
 }
 
 # Links in emails point to the frontend.
@@ -152,6 +153,8 @@ SPECTACULAR_SETTINGS = {
         {"name": "System", "description": "Health and service status"},
         {"name": "Auth", "description": "Registration, tokens and passwords"},
         {"name": "Users", "description": "Current user profile"},
+        {"name": "Organizations", "description": "Organizations (tenants) of the current user"},
+        {"name": "Organization members", "description": "Members and their roles"},
     ],
 }
 

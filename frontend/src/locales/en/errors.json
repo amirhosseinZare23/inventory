@@ -22,6 +22,8 @@
     "does_not_exist": "The selected item does not exist.",
     "null": "This field is required.",
     "password_invalid": "The password is not valid (too short, too common or only digits).",
-    "invalid_choice": "The selected option is not valid."
+    "invalid_choice": "The selected option is not valid.",
+    "user_not_found": "No user is registered with this email.",
+    "already_member": "This user is already a member."
   }
 }

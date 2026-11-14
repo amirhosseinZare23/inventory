@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 
+import { AuditPage } from "@/features/audit/AuditPage";
 import { ChangePasswordPage } from "@/features/auth/ChangePasswordPage";
 import { ForgotPasswordPage } from "@/features/auth/ForgotPasswordPage";
 import { LoginPage } from "@/features/auth/LoginPage";
@@ -16,6 +17,7 @@ import { RequireOrganization } from "@/features/organizations/RequireOrganizatio
 import { PartyPage } from "@/features/parties/PartyPage";
 import { PurchaseDetailPage } from "@/features/purchases/PurchaseDetailPage";
 import { PurchasesPage } from "@/features/purchases/PurchasesPage";
+import { ReportsPage } from "@/features/reports/ReportsPage";
 import { SalesDetailPage } from "@/features/sales/SalesDetailPage";
 import { SalesPage } from "@/features/sales/SalesPage";
 import { TransferDetailPage } from "@/features/transfers/TransferDetailPage";
@@ -60,6 +62,8 @@ export const router = createBrowserRouter([
           { path: "/sales/:id", element: <SalesDetailPage /> },
           { path: "/transfers", element: <TransfersPage /> },
           { path: "/transfers/:id", element: <TransferDetailPage /> },
+          { path: "/reports", element: <ReportsPage /> },
+          { path: "/audit", element: <AuditPage /> },
           { path: "/inventory/low-stock", element: <LowStockPage /> },
           { path: "/inventory/movements", element: <MovementsPage /> },
           { path: "/products", element: <ProductsPage /> },

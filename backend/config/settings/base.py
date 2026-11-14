@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "apps.purchases",
     "apps.sales",
     "apps.transfers",
+    "apps.audit",
+    "apps.reports",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -58,6 +60,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.audit.context.AuditContextMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -173,6 +176,8 @@ SPECTACULAR_SETTINGS = {
         {"name": "Purchases", "description": "Purchase orders and receiving goods"},
         {"name": "Sales", "description": "Sales orders and dispatching goods"},
         {"name": "Transfers", "description": "Stock transfers between warehouses"},
+        {"name": "Audit", "description": "Activity log of the organization"},
+        {"name": "Reports", "description": "Inventory, movement, purchase and sales reports"},
     ],
 }
 

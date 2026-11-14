@@ -1,0 +1,28 @@
+{
+  "title": "گزارش‌ها",
+  "tabs": {
+    "valuation": "ارزش موجودی",
+    "movements": "گزارش گردش کالا",
+    "purchases": "گزارش خرید",
+    "sales": "گزارش فروش"
+  },
+  "allWarehouses": "همه انبارها",
+  "from": "از تاریخ",
+  "to": "تا تاریخ",
+  "totalValue": "ارزش کل موجودی",
+  "sku": "کد کالا",
+  "product": "کالا",
+  "quantity": "تعداد",
+  "unitCost": "قیمت خرید واحد",
+  "value": "ارزش",
+  "totalIn": "ورودی",
+  "totalOut": "خروجی",
+  "net": "خالص",
+  "bySupplier": "به تفکیک تأمین‌کننده",
+  "byCustomer": "به تفکیک مشتری",
+  "topPurchased": "پرخریدترین کالاها",
+  "topSold": "پرفروش‌ترین کالاها",
+  "supplier": "تأمین‌کننده",
+  "customer": "مشتری",
+  "orders": "تعداد سفارش"
+}

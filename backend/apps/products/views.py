@@ -1,6 +1,7 @@
 from django.db.models import ProtectedError
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
+from apps.products import services
 from apps.products.filters import ProductFilter
 from apps.products.models import Category, Unit
 from apps.products.selectors import product_list
@@ -60,7 +61,7 @@ class UnitViewSet(OrganizationScopedViewSet):
     **crud_schema("product", ProductSerializer, write_roles="OWNER, ADMIN, MANAGER")
 )
 @extend_schema(tags=["Products"])
-class ProductViewSet(SoftDeleteMixin, OrganizationScopedViewSet):
+class ProductViewSet(OrganizationScopedViewSet):
     queryset = product_list()
     serializer_class = ProductSerializer
     role_map = read_any_write(MANAGER_UP)
@@ -68,3 +69,19 @@ class ProductViewSet(SoftDeleteMixin, OrganizationScopedViewSet):
     search_fields = ["name", "sku", "barcode"]
     ordering_fields = ["name", "sku", "selling_price", "created_at"]
     ordering = ["name"]
+
+    # Writes go through the product services so they are recorded in the audit log.
+    def perform_create(self, serializer):
+        serializer.instance = services.create_product(
+            organization=self.request.organization,
+            user=self.request.user,
+            **serializer.validated_data,
+        )
+
+    def perform_update(self, serializer):
+        serializer.instance = services.update_product(
+            product=serializer.instance, user=self.request.user, **serializer.validated_data
+        )
+
+    def perform_destroy(self, instance):
+        services.deactivate_product(product=instance, user=self.request.user)

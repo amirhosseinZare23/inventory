@@ -19,6 +19,11 @@ class OrganizationScopedSerializerMixin:
         fields = super().get_fields()
         organization = self.context.get("organization")
         for field in fields.values():
+            if isinstance(field, serializers.BooleanField) and not field.required:
+                # DRF reads a boolean that is missing from an HTML form body as False. For
+                # optional fields that would, for example, create every product as inactive.
+                # Treat "missing" as "not sent" so the model default applies.
+                field.default_empty_html = serializers.empty
             relation = (
                 field.child_relation if isinstance(field, serializers.ManyRelatedField) else field
             )

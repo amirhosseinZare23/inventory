@@ -1,0 +1,10 @@
+{
+  "title": "داشبورد",
+  "inventoryValue": "ارزش کل موجودی",
+  "lowStock": "کالاهای کم‌موجود",
+  "awaitingApproval": "خرید در انتظار تأیید",
+  "awaitingReceipt": "خرید در انتظار دریافت",
+  "awaitingDispatch": "فروش در انتظار ارسال",
+  "recentMovements": "آخرین گردش‌های کالا",
+  "noActivity": "هنوز گردشی ثبت نشده است."
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Audit log",
+  "date": "Time",
+  "action": "Action",
+  "resource": "Record",
+  "actor": "User",
+  "allActions": "All actions",
+  "details": "Activity details",
+  "before": "Before",
+  "after": "After",
+  "metadata": "Metadata",
+  "actions": {
+    "MEMBER_ADDED": "Member added",
+    "MEMBER_CHANGED": "Member changed",
+    "MEMBER_REMOVED": "Member removed",
+    "PRODUCT_CREATED": "Product created",
+    "PRODUCT_UPDATED": "Product updated",
+    "PRODUCT_DEACTIVATED": "Product deactivated",
+    "STOCK_ADJUSTMENT": "Stock adjustment",
+    "PURCHASE_SUBMITTED": "Purchase submitted",
+    "PURCHASE_APPROVED": "Purchase approved",
+    "PURCHASE_REJECTED": "Purchase rejected",
+    "PURCHASE_CANCELLED": "Purchase cancelled",
+    "PURCHASE_RECEIVED": "Purchase goods received",
+    "SALE_CONFIRMED": "Sale confirmed",
+    "SALE_DISPATCHED": "Sale dispatched",
+    "SALE_CANCELLED": "Sale cancelled",
+    "TRANSFER_SHIPPED": "Transfer shipped",
+    "TRANSFER_RECEIVED": "Transfer received",
+    "TRANSFER_CANCELLED": "Transfer cancelled"
+  }
+}

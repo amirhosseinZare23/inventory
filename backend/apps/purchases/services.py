@@ -13,6 +13,8 @@ from decimal import Decimal
 from django.db import transaction
 from django.utils import timezone
 
+from apps.audit import actions as audit_actions
+from apps.audit.services import record
 from apps.inventory.models import MovementType
 from apps.inventory.services import StockChange, apply_stock_changes
 from apps.organizations.services import next_number
@@ -90,32 +92,49 @@ TRANSITIONS = {
 }
 
 
+AUDIT_ACTIONS = {
+    "submit": audit_actions.PURCHASE_SUBMITTED,
+    "approve": audit_actions.PURCHASE_APPROVED,
+    "reject": audit_actions.PURCHASE_REJECTED,
+    "cancel": audit_actions.PURCHASE_CANCELLED,
+}
+
+
 @transaction.atomic
-def _transition(order: PurchaseOrder, action: str, **extra_fields) -> PurchaseOrder:
+def _transition(order: PurchaseOrder, action: str, user, **extra_fields) -> PurchaseOrder:
     allowed, target = TRANSITIONS[action]
     order = _lock(order)  # checked on the locked row: two parallel approvals cannot both pass
     _ensure_status(order, allowed)
+    before = order.status
     order.status = target
     for name, value in extra_fields.items():
         setattr(order, name, value)
     order.save()
+    record(
+        organization=order.organization,
+        actor=user,
+        action=AUDIT_ACTIONS[action],
+        resource=order,
+        changes={"before": {"status": before}, "after": {"status": target}},
+        metadata={"number": order.number},
+    )
     return order
 
 
 def submit_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
-    return _transition(order, "submit")
+    return _transition(order, "submit", user)
 
 
 def approve_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
-    return _transition(order, "approve", approved_by=user, approved_at=timezone.now())
+    return _transition(order, "approve", user, approved_by=user, approved_at=timezone.now())
 
 
 def reject_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
-    return _transition(order, "reject")
+    return _transition(order, "reject", user)
 
 
 def cancel_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
-    return _transition(order, "cancel")
+    return _transition(order, "cancel", user)
 
 
 # --- Receiving -----------------------------------------------------------------------
@@ -207,6 +226,19 @@ def receive_order(
         line.save(update_fields=["received_quantity"])
 
     fully_received = all(line.outstanding_quantity == 0 for line in lines.values())
+    before = order.status
     order.status = PurchaseStatus.RECEIVED if fully_received else PurchaseStatus.PARTIALLY_RECEIVED
     order.save(update_fields=["status", "updated_at"])
+    record(
+        organization=order.organization,
+        actor=user,
+        action=audit_actions.PURCHASE_RECEIVED,
+        resource=order,
+        changes={"before": {"status": before}, "after": {"status": order.status}},
+        metadata={
+            "number": order.number,
+            "receipt": receipt.pk,
+            "lines": {str(pid): str(qty) for pid, qty in requested.items()},
+        },
+    )
     return order

@@ -25,6 +25,179 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/audit-logs/:
+    get:
+      operationId: audit_logs_list
+      description: 'Who did what, newest first. Roles: OWNER, ADMIN.'
+      summary: List audit log entries
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - MEMBER_ADDED
+          - MEMBER_CHANGED
+          - MEMBER_REMOVED
+          - PRODUCT_CREATED
+          - PRODUCT_DEACTIVATED
+          - PRODUCT_UPDATED
+          - PURCHASE_APPROVED
+          - PURCHASE_CANCELLED
+          - PURCHASE_RECEIVED
+          - PURCHASE_REJECTED
+          - PURCHASE_SUBMITTED
+          - SALE_CANCELLED
+          - SALE_CONFIRMED
+          - SALE_DISPATCHED
+          - STOCK_ADJUSTMENT
+          - TRANSFER_CANCELLED
+          - TRANSFER_RECEIVED
+          - TRANSFER_SHIPPED
+        description: |-
+          * `MEMBER_ADDED` - MEMBER_ADDED
+          * `MEMBER_CHANGED` - MEMBER_CHANGED
+          * `MEMBER_REMOVED` - MEMBER_REMOVED
+          * `PRODUCT_CREATED` - PRODUCT_CREATED
+          * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
+          * `PRODUCT_UPDATED` - PRODUCT_UPDATED
+          * `PURCHASE_APPROVED` - PURCHASE_APPROVED
+          * `PURCHASE_CANCELLED` - PURCHASE_CANCELLED
+          * `PURCHASE_RECEIVED` - PURCHASE_RECEIVED
+          * `PURCHASE_REJECTED` - PURCHASE_REJECTED
+          * `PURCHASE_SUBMITTED` - PURCHASE_SUBMITTED
+          * `SALE_CANCELLED` - SALE_CANCELLED
+          * `SALE_CONFIRMED` - SALE_CONFIRMED
+          * `SALE_DISPATCHED` - SALE_DISPATCHED
+          * `STOCK_ADJUSTMENT` - STOCK_ADJUSTMENT
+          * `TRANSFER_CANCELLED` - TRANSFER_CANCELLED
+          * `TRANSFER_RECEIVED` - TRANSFER_RECEIVED
+          * `TRANSFER_SHIPPED` - TRANSFER_SHIPPED
+      - in: query
+        name: actor
+        schema:
+          type: integer
+      - in: query
+        name: created_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_before
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: resource_id
+        schema:
+          type: integer
+      - in: query
+        name: resource_type
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Audit
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/audit-logs/{id}/:
+    get:
+      operationId: audit_logs_retrieve
+      summary: Get an audit log entry
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Audit
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/auth/logout/:
     post:
       operationId: auth_logout_create
@@ -1885,11 +2058,6 @@ paths:
   /api/v1/products/:
     get:
       operationId: products_list
-      description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
       summary: List products
       parameters:
       - in: header
@@ -2026,11 +2194,6 @@ paths:
   /api/v1/products/{id}/:
     get:
       operationId: products_retrieve
-      description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
       summary: Get a product
       parameters:
       - in: header
@@ -2879,6 +3042,235 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
         '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/inventory-valuation/:
+    get:
+      operationId: reports_inventory_valuation_retrieve
+      description: 'Stock value per product and per warehouse, and the total. Value
+        = quantity x the product''s current purchase price. Roles: OWNER, ADMIN, MANAGER,
+        VIEWER.'
+      summary: Inventory valuation
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValuationReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/purchases/:
+    get:
+      operationId: reports_purchases_retrieve
+      description: 'Received value and number of orders per supplier, and the 10 most
+        purchased products, counting only goods received in the date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Purchase report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/sales/:
+    get:
+      operationId: reports_sales_retrieve
+      description: 'Dispatched value and number of orders per customer, and the 10
+        most sold products, counting only orders dispatched in the date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Sales report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/stock-movements/:
+    get:
+      operationId: reports_stock_movements_retrieve
+      description: 'Quantity in, out and net per product for a date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Stock movement report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovementReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
           content:
             application/json:
               schema:
@@ -4952,6 +5344,48 @@ components:
       - quantity
       - reason
       - warehouse
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor:
+          type: integer
+          readOnly: true
+          nullable: true
+        actor_email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        action:
+          type: string
+          readOnly: true
+        resource_type:
+          type: string
+          readOnly: true
+        resource_id:
+          type: integer
+          readOnly: true
+        changes:
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_email
+      - changes
+      - created_at
+      - id
+      - metadata
+      - resource_id
+      - resource_type
     Category:
       type: object
       description: |-
@@ -5100,6 +5534,24 @@ components:
       required:
       - id
       - name
+    CustomerTotal:
+      type: object
+      properties:
+        customer:
+          type: integer
+        name:
+          type: string
+        orders:
+          type: integer
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - customer
+      - name
+      - orders
+      - value
     Detail:
       type: object
       properties:
@@ -5283,6 +5735,53 @@ components:
       - email
       - full_name
       - id
+    MovementReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MovementReportItem'
+      required:
+      - date_from
+      - date_to
+      - items
+    MovementReportItem:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        total_in:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        total_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+      required:
+      - name
+      - net
+      - product
+      - sku
+      - total_in
+      - total_out
     MovementTypeEnum:
       enum:
       - INITIAL
@@ -5378,6 +5877,29 @@ components:
       - id
       - name
       - slug
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
     PaginatedCategoryList:
       type: object
       required:
@@ -6389,6 +6911,30 @@ components:
         note:
           type: string
           default: ''
+    PurchaseReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierTotal'
+        top_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProduct'
+      required:
+      - date_from
+      - date_to
+      - suppliers
+      - top_products
     ReasonEnum:
       enum:
       - INITIAL_STOCK
@@ -6640,6 +7186,30 @@ components:
       - customer
       - items
       - warehouse
+    SalesReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerTotal'
+        top_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProduct'
+      required:
+      - customers
+      - date_from
+      - date_to
+      - top_products
     StockMovement:
       type: object
       properties:
@@ -6943,6 +7513,24 @@ components:
       required:
       - id
       - name
+    SupplierTotal:
+      type: object
+      properties:
+        supplier:
+          type: integer
+        name:
+          type: string
+        orders:
+          type: integer
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - name
+      - orders
+      - supplier
+      - value
     TokenObtainPairRequest:
       type: object
       properties:
@@ -6977,6 +7565,24 @@ components:
           minLength: 1
       required:
       - refresh
+    TopProduct:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+      required:
+      - name
+      - product
+      - quantity
+      - sku
     TransferItemInputRequest:
       type: object
       description: |-
@@ -7085,6 +7691,71 @@ components:
       - full_name
       - id
       - preferred_language
+    ValuationItem:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - name
+      - product
+      - quantity
+      - sku
+      - unit_cost
+      - value
+    ValuationReport:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValuationItem'
+        warehouses:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValuationWarehouse'
+        total_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - items
+      - total_value
+      - warehouses
+    ValuationWarehouse:
+      type: object
+      properties:
+        warehouse:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - code
+      - name
+      - value
+      - warehouse
     Warehouse:
       type: object
       description: |-
@@ -7207,3 +7878,7 @@ tags:
   description: Sales orders and dispatching goods
 - name: Transfers
   description: Stock transfers between warehouses
+- name: Audit
+  description: Activity log of the organization
+- name: Reports
+  description: Inventory, movement, purchase and sales reports

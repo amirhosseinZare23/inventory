@@ -28,7 +28,9 @@
     "not_a_member": "This user is not a member of the organization.",
     "inactive": "The selected item is inactive.",
     "cycle": "A category cannot be placed under itself.",
-    "zero": "The quantity cannot be zero."
+    "zero": "The quantity cannot be zero.",
+    "empty": "Add at least one line.",
+    "duplicate_product": "A product can appear only once in an order."
   },
   "in_use": "This item is used by other records and cannot be deleted.",
   "insufficientStockDetail": "Not enough stock. Available: {{available}} — requested: {{requested}}",
@@ -36,5 +38,9 @@
   "invalid_operation": "This operation is not valid.",
   "inactive_product": "The product is inactive.",
   "inactive_warehouse": "The warehouse is inactive.",
-  "invalid_quantity": "The quantity is not valid."
+  "invalid_quantity": "The quantity is not valid.",
+  "exceeds_outstanding": "The quantity is more than what is outstanding on the order.",
+  "exceeds_outstanding_detail": "The quantity is more than what is outstanding. Outstanding: {{outstanding}} — requested: {{requested}}",
+  "product_not_on_order": "This product is not on the order.",
+  "nothing_to_receive": "No quantity was entered."
 }

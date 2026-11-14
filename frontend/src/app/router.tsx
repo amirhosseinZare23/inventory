@@ -8,6 +8,7 @@ import { RegisterPage } from "@/features/auth/RegisterPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
 import { CreateOrganizationPage } from "@/features/organizations/CreateOrganizationPage";
+import { MembersPage } from "@/features/organizations/MembersPage";
 import { OrganizationProvider } from "@/features/organizations/OrganizationProvider";
 import { RequireOrganization } from "@/features/organizations/RequireOrganization";
 
@@ -35,7 +36,10 @@ export const router = createBrowserRouter([
       // Everything else needs a selected organization.
       {
         element: <RequireOrganization />,
-        children: [{ path: "/", element: <HomePage /> }],
+        children: [
+          { path: "/", element: <HomePage /> },
+          { path: "/members", element: <MembersPage /> },
+        ],
       },
     ],
   },

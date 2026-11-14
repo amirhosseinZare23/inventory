@@ -13,5 +13,11 @@
     "OPERATOR": "Operator",
     "VIEWER": "Viewer"
   },
-  "noPermission": "You do not have access to this section."
+  "noPermission": "You do not have access to this section.",
+  "members": "Members",
+  "membersTitle": "Organization members",
+  "addMember": "Add member",
+  "leave": "Leave organization",
+  "leaveTitle": "Leave this organization?",
+  "removeTitle": "Remove this member?"
 }

@@ -7,7 +7,10 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "warehouses": "Warehouses"
+    "warehouses": "Warehouses",
+    "products": "Products",
+    "categories": "Categories",
+    "units": "Units"
   },
   "home": {
     "apiStatus": "Service status",

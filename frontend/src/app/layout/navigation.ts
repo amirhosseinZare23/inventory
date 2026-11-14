@@ -11,6 +11,9 @@ export type NavItem = {
 
 export const navItems: NavItem[] = [
   { to: "/", label: "common:nav.dashboard" },
+  { to: "/products", label: "common:nav.products" },
+  { to: "/categories", label: "common:nav.categories" },
+  { to: "/units", label: "common:nav.units" },
   { to: "/warehouses", label: "common:nav.warehouses" },
   { to: "/members", label: "organizations:members", roles: ROLE_SETS.ADMIN_UP },
 ];

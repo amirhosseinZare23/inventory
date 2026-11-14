@@ -3097,6 +3097,126 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/reports/purchases/:
+    get:
+      operationId: reports_purchases_retrieve
+      description: 'Received value and number of orders per supplier, and the 10 most
+        purchased products, counting only goods received in the date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Purchase report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/sales/:
+    get:
+      operationId: reports_sales_retrieve
+      description: 'Dispatched value and number of orders per customer, and the 10
+        most sold products, counting only orders dispatched in the date range. Roles:
+        OWNER, ADMIN, MANAGER, VIEWER.'
+      summary: Sales report
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: date_to
+        schema:
+          type: string
+        description: YYYY-MM-DD, inclusive
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+        description: Limit to one warehouse
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesReport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/reports/stock-movements/:
     get:
       operationId: reports_stock_movements_retrieve
@@ -5414,6 +5534,24 @@ components:
       required:
       - id
       - name
+    CustomerTotal:
+      type: object
+      properties:
+        customer:
+          type: integer
+        name:
+          type: string
+        orders:
+          type: integer
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - customer
+      - name
+      - orders
+      - value
     Detail:
       type: object
       properties:
@@ -6773,6 +6911,30 @@ components:
         note:
           type: string
           default: ''
+    PurchaseReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        suppliers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SupplierTotal'
+        top_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProduct'
+      required:
+      - date_from
+      - date_to
+      - suppliers
+      - top_products
     ReasonEnum:
       enum:
       - INITIAL_STOCK
@@ -7024,6 +7186,30 @@ components:
       - customer
       - items
       - warehouse
+    SalesReport:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+          nullable: true
+        date_to:
+          type: string
+          format: date
+          nullable: true
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerTotal'
+        top_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopProduct'
+      required:
+      - customers
+      - date_from
+      - date_to
+      - top_products
     StockMovement:
       type: object
       properties:
@@ -7327,6 +7513,24 @@ components:
       required:
       - id
       - name
+    SupplierTotal:
+      type: object
+      properties:
+        supplier:
+          type: integer
+        name:
+          type: string
+        orders:
+          type: integer
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+      required:
+      - name
+      - orders
+      - supplier
+      - value
     TokenObtainPairRequest:
       type: object
       properties:
@@ -7361,6 +7565,24 @@ components:
           minLength: 1
       required:
       - refresh
+    TopProduct:
+      type: object
+      properties:
+        product:
+          type: integer
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,17}(?:\.\d{0,3})?$
+      required:
+      - name
+      - product
+      - quantity
+      - sku
     TransferItemInputRequest:
       type: object
       description: |-

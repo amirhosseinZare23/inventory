@@ -64,3 +64,38 @@ class MovementReportSerializer(serializers.Serializer):
     date_from = serializers.DateField(allow_null=True)
     date_to = serializers.DateField(allow_null=True)
     items = MovementReportItemSerializer(many=True)
+
+
+class TopProductSerializer(serializers.Serializer):
+    product = serializers.IntegerField()
+    sku = serializers.CharField()
+    name = serializers.CharField()
+    quantity = serializers.DecimalField(max_digits=20, decimal_places=3)
+
+
+class SupplierTotalSerializer(serializers.Serializer):
+    supplier = serializers.IntegerField()
+    name = serializers.CharField()
+    orders = serializers.IntegerField()
+    value = serializers.DecimalField(max_digits=24, decimal_places=2)
+
+
+class CustomerTotalSerializer(serializers.Serializer):
+    customer = serializers.IntegerField()
+    name = serializers.CharField()
+    orders = serializers.IntegerField()
+    value = serializers.DecimalField(max_digits=24, decimal_places=2)
+
+
+class PurchaseReportSerializer(serializers.Serializer):
+    date_from = serializers.DateField(allow_null=True)
+    date_to = serializers.DateField(allow_null=True)
+    suppliers = SupplierTotalSerializer(many=True)
+    top_products = TopProductSerializer(many=True)
+
+
+class SalesReportSerializer(serializers.Serializer):
+    date_from = serializers.DateField(allow_null=True)
+    date_to = serializers.DateField(allow_null=True)
+    customers = CustomerTotalSerializer(many=True)
+    top_products = TopProductSerializer(many=True)

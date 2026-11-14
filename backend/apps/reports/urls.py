@@ -13,4 +13,6 @@ urlpatterns = [
         views.StockMovementReportView.as_view(),
         name="report-stock-movements",
     ),
+    path("reports/purchases/", views.PurchaseReportView.as_view(), name="report-purchases"),
+    path("reports/sales/", views.SalesReportView.as_view(), name="report-sales"),
 ]

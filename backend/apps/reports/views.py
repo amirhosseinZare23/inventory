@@ -5,7 +5,9 @@ from rest_framework.views import APIView
 from apps.reports import selectors
 from apps.reports.serializers import (
     MovementReportSerializer,
+    PurchaseReportSerializer,
     ReportQuerySerializer,
+    SalesReportSerializer,
     ValuationReportSerializer,
 )
 from common.permissions import REPORT_ROLES
@@ -62,4 +64,36 @@ class StockMovementReportView(ReportView):
         params = self.query(request)
         return Response(
             selectors.stock_movement_report(organization=request.organization, **params)
+        )
+
+
+class PurchaseReportView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Purchase report",
+        description="Received value and number of orders per supplier, and the 10 most "
+        "purchased products, counting only goods received in the date range. "
+        "Roles: OWNER, ADMIN, MANAGER, VIEWER.",
+        parameters=[DATE_FROM, DATE_TO, WAREHOUSE],
+        responses={200: PurchaseReportSerializer, **ERRORS},
+    )
+    def get(self, request):
+        return Response(
+            selectors.purchase_report(organization=request.organization, **self.query(request))
+        )
+
+
+class SalesReportView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Sales report",
+        description="Dispatched value and number of orders per customer, and the 10 most sold "
+        "products, counting only orders dispatched in the date range. "
+        "Roles: OWNER, ADMIN, MANAGER, VIEWER.",
+        parameters=[DATE_FROM, DATE_TO, WAREHOUSE],
+        responses={200: SalesReportSerializer, **ERRORS},
+    )
+    def get(self, request):
+        return Response(
+            selectors.sales_report(organization=request.organization, **self.query(request))
         )

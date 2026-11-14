@@ -134,6 +134,17 @@ REST_FRAMEWORK = {
     ],
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "COERCE_DECIMAL_TO_STRING": True,
+    # Limits per client. "auth" is used by login, registration and password reset, where
+    # guessing passwords or flooding emails must be slowed down.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "common.throttling.AnonRateThrottle",
+        "common.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": config("THROTTLE_ANON", default="120/min"),
+        "user": config("THROTTLE_USER", default="1200/min"),
+        "auth": config("THROTTLE_AUTH", default="10/min"),
+    },
     "DEFAULT_SCHEMA_CLASS": "common.schema.AutoSchema",
 }
 

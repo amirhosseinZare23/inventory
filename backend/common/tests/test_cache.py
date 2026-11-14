@@ -93,3 +93,10 @@ def test_broken_cache_is_treated_as_miss(org_client, organization):
 
     assert response.status_code == 200
     assert safe_get("anything") is None
+
+
+def test_api_works_when_throttle_cache_is_down(api_client):
+    with mock.patch("django.core.cache.cache.get", side_effect=ConnectionError("redis down")):
+        response = api_client.get("/api/health/")
+
+    assert response.status_code == 200

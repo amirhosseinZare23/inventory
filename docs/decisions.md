@@ -29,3 +29,8 @@ Short record of the decisions this project is built on. Each entry says what was
 
 - Stock reservation for confirmed sales orders is out of scope for now (see the optional extension in phase 7).
 - Inventory valuation uses the current purchase price. FIFO or weighted-average costing may be added later.
+
+## Security
+
+- **Throttling.** Login, registration and password reset share a strict per-IP limit (`THROTTLE_AUTH`, 10/min by default). Other requests have generous anonymous and per-user limits. A limited request gets `429` with code `throttled` and a `Retry-After` header.
+- **`check --deploy` warning W021 is accepted.** `SECURE_HSTS_PRELOAD` stays off. Submitting a domain to the browsers' HSTS preload list is very hard to undo, so it is a decision for the real production domain, not a default.

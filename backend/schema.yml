@@ -767,6 +767,364 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/warehouses/:
+    get:
+      operationId: warehouses_list
+      description: |-
+        DELETE deactivates the record instead of removing it.
+
+        Business records (products, warehouses, suppliers, customers) are referenced by
+        historical documents, so they are kept and marked `is_active = False`.
+      summary: List warehouses
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Warehouses
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWarehouseList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: warehouses_create
+      description: 'Roles: OWNER, ADMIN.'
+      summary: Create a warehouse
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/{id}/:
+    get:
+      operationId: warehouses_retrieve
+      description: |-
+        DELETE deactivates the record instead of removing it.
+
+        Business records (products, warehouses, suppliers, customers) are referenced by
+        historical documents, so they are kept and marked `is_active = False`.
+      summary: Get a warehouse
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this warehouse.
+        required: true
+      tags:
+      - Warehouses
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    put:
+      operationId: warehouses_update
+      description: 'Roles: OWNER, ADMIN.'
+      summary: Replace a warehouse
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this warehouse.
+        required: true
+      tags:
+      - Warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: warehouses_partial_update
+      description: 'Roles: OWNER, ADMIN.'
+      summary: Update a warehouse
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this warehouse.
+        required: true
+      tags:
+      - Warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouseRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: warehouses_destroy
+      description: 'Sets `is_active` to false; nothing is removed from the database.
+        Roles: OWNER, ADMIN.'
+      summary: Deactivate a warehouse
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this warehouse.
+        required: true
+      tags:
+      - Warehouses
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
 components:
   schemas:
     Detail:
@@ -1038,6 +1396,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Organization'
+    PaginatedWarehouseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warehouse'
     PasswordChangeRequest:
       type: object
       properties:
@@ -1102,6 +1483,30 @@ components:
           type: string
           minLength: 1
           maxLength: 150
+    PatchedWarehouseRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        address:
+          type: string
+        manager:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
     PreferredLanguageEnum:
       enum:
       - fa
@@ -1197,6 +1602,72 @@ components:
       - full_name
       - id
       - preferred_language
+    Warehouse:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        code:
+          type: string
+          maxLength: 30
+        address:
+          type: string
+        manager:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - code
+      - created_at
+      - id
+      - name
+      - updated_at
+    WarehouseRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+        address:
+          type: string
+        manager:
+          type: integer
+          nullable: true
+        is_active:
+          type: boolean
+      required:
+      - code
+      - name
   securitySchemes:
     cookieAuth:
       type: apiKey
@@ -1217,3 +1688,5 @@ tags:
   description: Organizations (tenants) of the current user
 - name: Organization members
   description: Members and their roles
+- name: Warehouses
+  description: Warehouses of the organization

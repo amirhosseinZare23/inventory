@@ -32,3 +32,29 @@ class OrganizationScopedSerializerMixin:
                 else:
                     relation.queryset = relation.queryset.filter(organization=organization)
         return fields
+
+    @property
+    def organization(self):
+        return self.context.get("organization")
+
+    def ensure_unique_in_organization(self, model, field: str, value, *, lookup="exact", **extra):
+        """Raise a `unique` validation error if another row of this organization already
+        uses `value`. The database constraint stays as the final guard."""
+        if value in (None, ""):
+            return value
+        queryset = model.objects.filter(
+            organization=self.organization, **{f"{field}__{lookup}": value}, **extra
+        )
+        if self.instance is not None:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise serializers.ValidationError(
+                "This value is already used in this organization.", code="unique"
+            )
+        return value
+
+
+class OrganizationScopedModelSerializer(
+    OrganizationScopedSerializerMixin, serializers.ModelSerializer
+):
+    pass

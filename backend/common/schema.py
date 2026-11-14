@@ -38,3 +38,46 @@ class AutoSchema(SpectacularAutoSchema):
         if isinstance(self.view, OrganizationScopedMixin):
             parameters = [ORGANIZATION_HEADER, *parameters]
         return parameters
+
+
+def crud_schema(name: str, serializer, *, write_roles: str):
+    """Summaries and error responses for a standard organization-scoped ModelViewSet.
+
+    Usage: @extend_schema_view(**crud_schema("product", ProductSerializer, write_roles="..."))
+    """
+    from drf_spectacular.utils import extend_schema
+
+    read_errors = {401: ErrorResponseSerializer, 403: ErrorResponseSerializer}
+    write_errors = {
+        400: ErrorResponseSerializer,
+        401: ErrorResponseSerializer,
+        403: ErrorResponseSerializer,
+    }
+    roles = f"Roles: {write_roles}."
+    return {
+        "list": extend_schema(summary=f"List {name}s", responses={200: serializer, **read_errors}),
+        "retrieve": extend_schema(
+            summary=f"Get a {name}",
+            responses={200: serializer, 404: ErrorResponseSerializer, **read_errors},
+        ),
+        "create": extend_schema(
+            summary=f"Create a {name}",
+            description=roles,
+            responses={201: serializer, **write_errors},
+        ),
+        "update": extend_schema(
+            summary=f"Replace a {name}",
+            description=roles,
+            responses={200: serializer, 404: ErrorResponseSerializer, **write_errors},
+        ),
+        "partial_update": extend_schema(
+            summary=f"Update a {name}",
+            description=roles,
+            responses={200: serializer, 404: ErrorResponseSerializer, **write_errors},
+        ),
+        "destroy": extend_schema(
+            summary=f"Deactivate a {name}",
+            description=f"Sets `is_active` to false; nothing is removed from the database. {roles}",
+            responses={204: None, 404: ErrorResponseSerializer, **write_errors},
+        ),
+    }

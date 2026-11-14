@@ -15,4 +15,10 @@ urlpatterns = [
     ),
     path("reports/purchases/", views.PurchaseReportView.as_view(), name="report-purchases"),
     path("reports/sales/", views.SalesReportView.as_view(), name="report-sales"),
+    path("reports/exports/", views.ReportExportCreateView.as_view(), name="report-export-create"),
+    path(
+        "reports/exports/<int:pk>/",
+        views.ReportExportDetailView.as_view(),
+        name="report-export-detail",
+    ),
 ]

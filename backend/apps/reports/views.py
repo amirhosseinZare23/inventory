@@ -1,15 +1,21 @@
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status
+from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.reports import selectors
+from apps.reports.models import ReportExport
 from apps.reports.serializers import (
     MovementReportSerializer,
     PurchaseReportSerializer,
+    ReportExportRequestSerializer,
+    ReportExportSerializer,
     ReportQuerySerializer,
     SalesReportSerializer,
     ValuationReportSerializer,
 )
+from apps.reports.services import request_export
 from common.permissions import REPORT_ROLES
 from common.schema import ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
@@ -97,3 +103,39 @@ class SalesReportView(ReportView):
         return Response(
             selectors.sales_report(organization=request.organization, **self.query(request))
         )
+
+
+class ReportExportCreateView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Start an Excel export",
+        description="Stores the request and returns 202 immediately. A background worker builds "
+        "the file and sends an EXPORT_READY notification. Poll the export until `status` is "
+        "DONE, then download `file_url`. Roles: OWNER, ADMIN, MANAGER, VIEWER.",
+        request=ReportExportRequestSerializer,
+        responses={202: ReportExportSerializer, **ERRORS},
+    )
+    def post(self, request):
+        serializer = ReportExportRequestSerializer(
+            data=request.data, context={"organization": request.organization}
+        )
+        serializer.is_valid(raise_exception=True)
+        export = request_export(
+            organization=request.organization,
+            user=request.user,
+            report=serializer.validated_data["report"],
+            filters=serializer.to_filters(),
+        )
+        data = ReportExportSerializer(export, context={"request": request}).data
+        return Response(data, status=status.HTTP_202_ACCEPTED)
+
+
+class ReportExportDetailView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Get an export",
+        responses={200: ReportExportSerializer, 404: ErrorResponseSerializer, **ERRORS},
+    )
+    def get(self, request, pk):
+        export = get_object_or_404(ReportExport, pk=pk, organization=request.organization)
+        return Response(ReportExportSerializer(export, context={"request": request}).data)

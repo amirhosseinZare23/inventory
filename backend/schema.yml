@@ -3243,6 +3243,119 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/reports/exports/:
+    post:
+      operationId: reports_exports_create
+      description: 'Stores the request and returns 202 immediately. A background worker
+        builds the file and sends an EXPORT_READY notification. Poll the export until
+        `status` is DONE, then download `file_url`. Roles: OWNER, ADMIN, MANAGER,
+        VIEWER.'
+      summary: Start an Excel export
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportExport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/exports/{id}/:
+    get:
+      operationId: reports_exports_retrieve
+      description: 'Base for reports: organization scoping, report roles and query
+        validation.'
+      summary: Get an export
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportExport'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/reports/inventory-valuation/:
     get:
       operationId: reports_inventory_valuation_retrieve
@@ -7233,6 +7346,84 @@ components:
       required:
       - email
       - password
+    ReportEnum:
+      enum:
+      - inventory
+      - movements
+      - purchases
+      - sales
+      type: string
+      description: |-
+        * `inventory` - inventory
+        * `movements` - movements
+        * `purchases` - purchases
+        * `sales` - sales
+    ReportExport:
+      type: object
+      properties:
+        id:
+          type: integer
+        report:
+          type: string
+        filters:
+          type: object
+          additionalProperties: {}
+        status:
+          $ref: '#/components/schemas/ReportExportStatusEnum'
+        file_url:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - file_url
+      - filters
+      - finished_at
+      - id
+      - report
+      - status
+    ReportExportRequestRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        date_from:
+          type: string
+          format: date
+          description: First day, inclusive.
+        date_to:
+          type: string
+          format: date
+          description: Last day, inclusive.
+        warehouse:
+          type: integer
+        report:
+          $ref: '#/components/schemas/ReportEnum'
+      required:
+      - report
+    ReportExportStatusEnum:
+      enum:
+      - PENDING
+      - RUNNING
+      - DONE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - PENDING
+        * `RUNNING` - RUNNING
+        * `DONE` - DONE
+        * `FAILED` - FAILED
     RoleEnum:
       enum:
       - OWNER

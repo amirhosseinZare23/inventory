@@ -51,3 +51,27 @@ class Membership(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.user} @ {self.organization} ({self.role})"
+
+
+class OrganizationSequence(models.Model):
+    """Counter for document numbers (PO-000001, SO-000001, TR-000001) per organization.
+
+    The row is locked while a number is taken, so two documents created at the same moment
+    get different numbers, and a rolled-back transaction does not consume a number.
+    """
+
+    organization = models.ForeignKey(
+        Organization, on_delete=models.CASCADE, related_name="sequences"
+    )
+    key = models.CharField(max_length=20)
+    last_value = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["organization", "key"], name="organizations_sequence_unique_org_key"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.organization_id}:{self.key}={self.last_value}"

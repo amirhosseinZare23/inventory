@@ -5,7 +5,7 @@ from django.utils.text import slugify
 from rest_framework.exceptions import ErrorDetail, PermissionDenied, ValidationError
 
 from apps.accounts.models import User
-from apps.organizations.models import Membership, Organization, Role
+from apps.organizations.models import Membership, Organization, OrganizationSequence, Role
 from common.exceptions import LastOwnerError
 
 
@@ -130,3 +130,26 @@ def remove_member(*, membership: Membership, actor: Membership) -> None:
     if membership.role == Role.OWNER and membership.is_active:
         _ensure_another_owner_remains(target=membership)
     membership.delete()
+
+
+# --- Document numbers ------------------------------------------------------------------
+
+
+def next_number(*, organization: Organization, key: str, width: int = 6) -> str:
+    """Return the next document number, for example "PO-000001".
+
+    Must run inside a transaction: the sequence row stays locked until the document that
+    uses the number is saved and committed.
+    """
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("next_number() must be called inside transaction.atomic().")
+    # INSERT ... ON CONFLICT DO NOTHING creates the counter the first time.
+    OrganizationSequence.objects.bulk_create(
+        [OrganizationSequence(organization=organization, key=key)], ignore_conflicts=True
+    )
+    sequence = OrganizationSequence.objects.select_for_update().get(
+        organization=organization, key=key
+    )
+    sequence.last_value += 1
+    sequence.save(update_fields=["last_value"])
+    return f"{key}-{sequence.last_value:0{width}d}"

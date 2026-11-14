@@ -1,12 +1,14 @@
 from drf_spectacular.utils import OpenApiExample, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.sales import services
 from apps.sales.filters import SalesOrderFilter
 from apps.sales.selectors import sales_order_list
 from apps.sales.serializers import SalesOrderSerializer, SalesOrderWriteSerializer
 from apps.sales.services import create_sales_order, update_sales_order
-from common.permissions import ANY_MEMBER, OPERATOR_UP
+from common.permissions import ANY_MEMBER, MANAGER_UP, OPERATOR_UP
 from common.schema import ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
@@ -56,7 +58,14 @@ class SalesOrderViewSet(
     queryset = sales_order_list()
     serializer_class = SalesOrderSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
-    role_map = {"default": ANY_MEMBER, "create": OPERATOR_UP, "partial_update": OPERATOR_UP}
+    role_map = {
+        "default": ANY_MEMBER,
+        "create": OPERATOR_UP,
+        "partial_update": OPERATOR_UP,
+        "confirm": MANAGER_UP,
+        "cancel": MANAGER_UP,
+        "dispatch": OPERATOR_UP,
+    }
     filterset_class = SalesOrderFilter
     search_fields = ["number", "customer__name"]
     ordering_fields = ["created_at", "number"]
@@ -85,3 +94,29 @@ class SalesOrderViewSet(
         serializer.is_valid(raise_exception=True)
         order = update_sales_order(order=order, **serializer.validated_data)
         return self._respond(order)
+
+    def _run(self, service):
+        order = service(order=self.get_object(), user=self.request.user)
+        return self._respond(order)
+
+    @extend_schema(
+        summary="Confirm a sales order",
+        description="DRAFT -> CONFIRMED. Checks that every line is available in the order's "
+        "warehouse; otherwise 409 `insufficient_stock` with one entry per short product in "
+        "`details.items`. Stock is not reserved. Roles: OWNER, ADMIN, MANAGER.",
+        request=None,
+        responses={200: SalesOrderSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    @action(detail=True, methods=["post"])
+    def confirm(self, request, pk=None):
+        return self._run(services.confirm_order)
+
+    @extend_schema(
+        summary="Cancel a sales order",
+        description="DRAFT or CONFIRMED -> CANCELLED. Roles: OWNER, ADMIN, MANAGER.",
+        request=None,
+        responses={200: SalesOrderSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        return self._run(services.cancel_order)

@@ -8,10 +8,12 @@ but does not reserve it, so dispatch checks again under a row lock.
 """
 
 from django.db import transaction
+from django.utils import timezone
 
+from apps.inventory.selectors import available_quantities
 from apps.organizations.services import next_number
 from apps.sales.models import SalesOrder, SalesOrderItem, SalesStatus
-from common.exceptions import InvalidStateError
+from common.exceptions import InsufficientStockError, InvalidStateError
 
 
 def _ensure_status(order: SalesOrder, allowed: set[str]) -> None:
@@ -67,4 +69,60 @@ def update_sales_order(*, order: SalesOrder, items: list[dict] | None = None, **
     if items is not None:
         order.items.all().delete()
         _create_items(order, items)
+    return order
+
+
+TRANSITIONS = {
+    "confirm": ({SalesStatus.DRAFT}, SalesStatus.CONFIRMED),
+    "cancel": ({SalesStatus.DRAFT, SalesStatus.CONFIRMED}, SalesStatus.CANCELLED),
+    "dispatch": ({SalesStatus.CONFIRMED}, SalesStatus.DISPATCHED),
+}
+
+
+def _shortages(order: SalesOrder) -> list[dict]:
+    items = list(order.items.select_related("product"))
+    available = available_quantities(
+        organization=order.organization,
+        warehouse=order.warehouse,
+        product_ids=[item.product_id for item in items],
+    )
+    return [
+        {
+            "product": item.product_id,
+            "sku": item.product.sku,
+            "warehouse": order.warehouse_id,
+            "available": str(available[item.product_id]),
+            "requested": str(item.quantity),
+        }
+        for item in items
+        if item.quantity > available[item.product_id]
+    ]
+
+
+@transaction.atomic
+def confirm_order(*, order: SalesOrder, user) -> SalesOrder:
+    """Check that every line is available in the order's warehouse now. Nothing is reserved."""
+    order = _lock(order)
+    allowed, target = TRANSITIONS["confirm"]
+    _ensure_status(order, allowed)
+    shortages = _shortages(order)
+    if shortages:
+        raise InsufficientStockError(
+            "Some products do not have enough stock in the warehouse.",
+            details={"items": shortages},
+        )
+    order.status = target
+    order.confirmed_by = user
+    order.confirmed_at = timezone.now()
+    order.save()
+    return order
+
+
+@transaction.atomic
+def cancel_order(*, order: SalesOrder, user) -> SalesOrder:
+    order = _lock(order)
+    allowed, target = TRANSITIONS["cancel"]
+    _ensure_status(order, allowed)
+    order.status = target
+    order.save()
     return order

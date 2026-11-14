@@ -172,6 +172,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Inventory", "description": "Stock balances, movements and adjustments"},
         {"name": "Purchases", "description": "Purchase orders and receiving goods"},
         {"name": "Sales", "description": "Sales orders and dispatching goods"},
+        {"name": "Transfers", "description": "Stock transfers between warehouses"},
     ],
 }
 

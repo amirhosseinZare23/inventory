@@ -18,10 +18,15 @@ from decimal import Decimal
 from functools import reduce
 from operator import or_
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 
-from apps.inventory.models import InventoryBalance, MovementType, StockMovement
+from apps.inventory.models import (
+    AdjustmentReason,
+    InventoryBalance,
+    MovementType,
+    StockMovement,
+)
 from common.exceptions import InsufficientStockError, InvalidOperationError
 
 QUANTITY_STEP = Decimal("0.001")
@@ -212,3 +217,67 @@ def decrease_stock(*, quantity: Decimal, **kwargs) -> StockMovement:
     if quantity <= 0:
         raise InvalidOperationError("Use a positive quantity.", code="invalid_quantity")
     return apply_stock_change(quantity=-quantity, **kwargs)
+
+
+def adjust_stock(
+    *,
+    organization,
+    user,
+    product,
+    warehouse,
+    quantity: Decimal,
+    reason: str,
+    note: str = "",
+    idempotency_key: str | None = None,
+) -> tuple[StockMovement, bool]:
+    """Manual stock change. Returns (movement, created).
+
+    With an idempotency key, repeating the same request returns the first movement with
+    created=False and changes nothing. This makes a client retry after a network error safe.
+    """
+    if idempotency_key:
+        existing = _movement_by_key(organization, idempotency_key)
+        if existing is not None:
+            return existing, False
+
+    if reason == AdjustmentReason.INITIAL_STOCK:
+        movement_type = MovementType.INITIAL
+        if quantity <= 0:
+            raise InvalidOperationError(
+                "Initial stock must be a positive quantity.", code="invalid_quantity"
+            )
+        if StockMovement.objects.filter(product=product, warehouse=warehouse).exists():
+            raise InvalidOperationError(
+                "This product already has stock history in this warehouse; use a count "
+                "correction instead.",
+                code="initial_stock_exists",
+            )
+    else:
+        movement_type = MovementType.ADJUSTMENT
+
+    try:
+        # A savepoint: if the insert below fails, only this block is rolled back.
+        with transaction.atomic():
+            movement = apply_stock_change(
+                organization=organization,
+                product=product,
+                warehouse=warehouse,
+                quantity=quantity,
+                movement_type=movement_type,
+                user=user,
+                reason=reason,
+                note=note,
+                idempotency_key=idempotency_key,
+            )
+    except IntegrityError:
+        # A parallel request with the same key won the race (unique constraint).
+        # Its movement is the result of this request too.
+        existing = _movement_by_key(organization, idempotency_key) if idempotency_key else None
+        if existing is None:
+            raise
+        return existing, False
+    return movement, True
+
+
+def _movement_by_key(organization, key: str) -> StockMovement | None:
+    return StockMovement.objects.filter(organization=organization, idempotency_key=key).first()

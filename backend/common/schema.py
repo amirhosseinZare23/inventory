@@ -81,3 +81,13 @@ def crud_schema(name: str, serializer, *, write_roles: str):
             responses={204: None, 404: ErrorResponseSerializer, **write_errors},
         ),
     }
+
+
+IDEMPOTENCY_HEADER = OpenApiParameter(
+    name="Idempotency-Key",
+    type=OpenApiTypes.STR,
+    location=OpenApiParameter.HEADER,
+    required=False,
+    description="Optional unique string (for example a UUID), at most 64 characters. "
+    "Repeating a request with the same key returns the original result and changes nothing.",
+)

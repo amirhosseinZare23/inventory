@@ -166,6 +166,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Products", "description": "Products (SKUs) of the organization"},
         {"name": "Suppliers", "description": "Suppliers the organization buys from"},
         {"name": "Customers", "description": "Customers the organization sells to"},
+        {"name": "Inventory", "description": "Stock balances, movements and adjustments"},
     ],
 }
 

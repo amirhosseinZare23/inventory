@@ -12,7 +12,7 @@ import { SignedQuantity } from "@/features/inventory/Quantity";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 import { useList } from "@/lib/resource";
 
-type Valuation = components["schemas"]["ValuationReport"];
+type Dashboard = components["schemas"]["Dashboard"];
 type Movement = components["schemas"]["StockMovement"];
 
 function Card({ title, value, to }: { title: string; value: ReactNode; to?: string }) {
@@ -32,30 +32,26 @@ export function HomePage() {
   const role = useRole();
   const canSeeReports = hasRole(role, ROLE_SETS.REPORT_ROLES);
 
-  const valuation = useQuery({
-    queryKey: ["reports", getOrganizationId(), "valuation", {}],
-    queryFn: async () => (await api.get<Valuation>("/reports/inventory-valuation/")).data,
-    enabled: canSeeReports,
+  // One request; the server caches the numbers for 60 seconds.
+  const dashboard = useQuery({
+    queryKey: ["reports", getOrganizationId(), "dashboard"],
+    queryFn: async () => (await api.get<Dashboard>("/reports/dashboard/")).data,
   });
-  const lowStock = useList("inventory/low-stock", { page_size: 1 });
-  const awaitingApproval = useList("purchases", { status: "SUBMITTED", page_size: 1 });
-  const awaitingReceipt = useList("purchases", { status: "APPROVED", page_size: 1 });
-  const awaitingDispatch = useList("sales", { status: "CONFIRMED", page_size: 1 });
   const movements = useList<Movement>("inventory/movements", { page_size: 8 });
-
-  const count = (query: { data?: { count: number } }) => formatNumber(query.data?.count ?? 0, lang);
+  const d = dashboard.data;
+  const count = (value?: number) => formatNumber(value ?? 0, lang);
 
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {canSeeReports && (
-          <Card title={t("inventoryValue")} value={formatMoney(valuation.data?.total_value ?? "0", lang)} to="/reports" />
+          <Card title={t("inventoryValue")} value={formatMoney(d?.inventory_value ?? "0", lang)} to="/reports" />
         )}
-        <Card title={t("lowStock")} value={count(lowStock)} to="/inventory/low-stock" />
-        <Card title={t("awaitingApproval")} value={count(awaitingApproval)} to="/purchases" />
-        <Card title={t("awaitingReceipt")} value={count(awaitingReceipt)} to="/purchases" />
-        <Card title={t("awaitingDispatch")} value={count(awaitingDispatch)} to="/sales" />
+        <Card title={t("lowStock")} value={count(d?.low_stock_count)} to="/inventory/low-stock" />
+        <Card title={t("awaitingApproval")} value={count(d?.purchases_awaiting_approval)} to="/purchases" />
+        <Card title={t("awaitingReceipt")} value={count(d?.purchases_awaiting_receipt)} to="/purchases" />
+        <Card title={t("awaitingDispatch")} value={count(d?.sales_awaiting_dispatch)} to="/sales" />
       </div>
       <div>
         <h2 className="mb-2 font-semibold">{t("recentMovements")}</h2>

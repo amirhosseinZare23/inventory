@@ -7,6 +7,7 @@ variables (or the `.env` file in the repository root) with python-decouple.
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -47,6 +48,7 @@ INSTALLED_APPS = [
     "apps.transfers",
     "apps.audit",
     "apps.reports",
+    "apps.notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -107,6 +109,10 @@ USE_TZ = True
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Uploaded and generated files (report exports).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -178,9 +184,33 @@ SPECTACULAR_SETTINGS = {
         {"name": "Transfers", "description": "Stock transfers between warehouses"},
         {"name": "Audit", "description": "Activity log of the organization"},
         {"name": "Reports", "description": "Inventory, movement, purchase and sales reports"},
+        {"name": "Notifications", "description": "Messages for the current user"},
     ],
 }
 
 # The frontend is served from the same origin through Nginx, so no origin is allowed
 # by default. Set CORS_ALLOWED_ORIGINS only if another origin must call the API.
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+
+# Redis and Celery
+REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "TIMEOUT": 300,
+    }
+}
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_TASK_ACKS_LATE = True  # a task is re-delivered if the worker dies while running it
+CELERY_TASK_TIME_LIMIT = 10 * 60
+CELERY_TASK_SOFT_TIME_LIMIT = 9 * 60
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "low-stock-digest": {
+        "task": "apps.notifications.tasks.send_low_stock_digest",
+        "schedule": crontab(hour=7, minute=0),
+    },
+}

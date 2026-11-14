@@ -23,6 +23,7 @@ import { SalesPage } from "@/features/sales/SalesPage";
 import { TransferDetailPage } from "@/features/transfers/TransferDetailPage";
 import { TransfersPage } from "@/features/transfers/TransfersPage";
 import { CategoriesPage } from "@/features/products/CategoriesPage";
+import { ImportPage } from "@/features/products/ImportPage";
 import { ProductsPage } from "@/features/products/ProductsPage";
 import { UnitsPage } from "@/features/products/UnitsPage";
 import { WarehousesPage } from "@/features/warehouses/WarehousesPage";
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
           { path: "/inventory/low-stock", element: <LowStockPage /> },
           { path: "/inventory/movements", element: <MovementsPage /> },
           { path: "/products", element: <ProductsPage /> },
+          { path: "/products/import", element: <ImportPage /> },
           { path: "/categories", element: <CategoriesPage /> },
           { path: "/units", element: <UnitsPage /> },
           { path: "/suppliers", element: <PartyPage kind="suppliers" /> },

@@ -24,5 +24,9 @@
   "topSold": "پرفروش‌ترین کالاها",
   "supplier": "تأمین‌کننده",
   "customer": "مشتری",
-  "orders": "تعداد سفارش"
+  "orders": "تعداد سفارش",
+  "exportExcel": "خروجی اکسل",
+  "exportRunning": "در حال ساخت فایل...",
+  "download": "دریافت فایل",
+  "exportFailed": "ساخت فایل ناموفق بود."
 }

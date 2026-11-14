@@ -15,4 +15,5 @@ urlpatterns = [
     path("", include("apps.transfers.urls")),
     path("", include("apps.audit.urls")),
     path("", include("apps.reports.urls")),
+    path("", include("apps.notifications.urls")),
 ]

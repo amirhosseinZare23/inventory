@@ -1,16 +1,24 @@
 from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status
+from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.reports import selectors
+from apps.reports.models import ReportExport
 from apps.reports.serializers import (
+    DashboardSerializer,
     MovementReportSerializer,
     PurchaseReportSerializer,
+    ReportExportRequestSerializer,
+    ReportExportSerializer,
     ReportQuerySerializer,
     SalesReportSerializer,
     ValuationReportSerializer,
 )
-from common.permissions import REPORT_ROLES
+from apps.reports.services import request_export
+from common.cache import org_key, safe_get, safe_set
+from common.permissions import ANY_MEMBER, REPORT_ROLES
 from common.schema import ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
@@ -97,3 +105,65 @@ class SalesReportView(ReportView):
         return Response(
             selectors.sales_report(organization=request.organization, **self.query(request))
         )
+
+
+class ReportExportCreateView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Start an Excel export",
+        description="Stores the request and returns 202 immediately. A background worker builds "
+        "the file and sends an EXPORT_READY notification. Poll the export until `status` is "
+        "DONE, then download `file_url`. Roles: OWNER, ADMIN, MANAGER, VIEWER.",
+        request=ReportExportRequestSerializer,
+        responses={202: ReportExportSerializer, **ERRORS},
+    )
+    def post(self, request):
+        serializer = ReportExportRequestSerializer(
+            data=request.data, context={"organization": request.organization}
+        )
+        serializer.is_valid(raise_exception=True)
+        export = request_export(
+            organization=request.organization,
+            user=request.user,
+            report=serializer.validated_data["report"],
+            filters=serializer.to_filters(),
+        )
+        data = ReportExportSerializer(export, context={"request": request}).data
+        return Response(data, status=status.HTTP_202_ACCEPTED)
+
+
+class ReportExportDetailView(ReportView):
+    @extend_schema(
+        tags=["Reports"],
+        summary="Get an export",
+        responses={200: ReportExportSerializer, 404: ErrorResponseSerializer, **ERRORS},
+    )
+    def get(self, request, pk):
+        export = get_object_or_404(ReportExport, pk=pk, organization=request.organization)
+        return Response(ReportExportSerializer(export, context={"request": request}).data)
+
+
+DASHBOARD_TTL = 60  # seconds
+
+
+class DashboardView(ReportView):
+    role_map = {"default": ANY_MEMBER}
+
+    @extend_schema(
+        tags=["Reports"],
+        summary="Dashboard summary",
+        description="Key numbers of the organization. Cached for 60 seconds, so values can be "
+        "up to a minute old. Every member may read it.",
+        responses={
+            200: DashboardSerializer,
+            401: ErrorResponseSerializer,
+            403: ErrorResponseSerializer,
+        },
+    )
+    def get(self, request):
+        key = org_key(request.organization.pk, "dashboard")
+        data = safe_get(key)
+        if data is None:
+            data = selectors.dashboard_summary(organization=request.organization)
+            safe_set(key, data, DASHBOARD_TTL)
+        return Response(data)

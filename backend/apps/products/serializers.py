@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.products.models import Category, Product, Unit
+from apps.products.models import Category, Product, ProductImport, Unit
 from common.serializers import OrganizationScopedModelSerializer
 
 
@@ -113,3 +113,42 @@ class ProductSerializer(OrganizationScopedModelSerializer):
         if category is not None and not category.is_active:
             raise serializers.ValidationError("The category is not active.", code="inactive")
         return category
+
+
+MAX_IMPORT_SIZE = 2 * 1024 * 1024  # 2 MB
+
+
+class ProductImportUploadSerializer(serializers.Serializer):
+    file = serializers.FileField(
+        help_text="CSV with columns name, sku, barcode, category, unit, purchase_price, "
+        "selling_price, minimum_stock. UTF-8. At most 2 MB."
+    )
+
+    def validate_file(self, file):
+        if file.size > MAX_IMPORT_SIZE:
+            raise serializers.ValidationError("The file is larger than 2 MB.", code="too_large")
+        if not file.name.lower().endswith(".csv"):
+            raise serializers.ValidationError("Upload a .csv file.", code="invalid_type")
+        return file
+
+
+class ProductImportRowErrorSerializer(serializers.Serializer):
+    row = serializers.IntegerField()
+    errors = serializers.DictField(child=serializers.ListField(child=serializers.CharField()))
+
+
+class ProductImportSerializer(serializers.ModelSerializer):
+    errors = ProductImportRowErrorSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = ProductImport
+        fields = [
+            "id",
+            "status",
+            "total_rows",
+            "created_count",
+            "errors",
+            "created_at",
+            "finished_at",
+        ]
+        read_only_fields = fields

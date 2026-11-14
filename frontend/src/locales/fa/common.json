@@ -10,7 +10,9 @@
     "warehouses": "انبارها",
     "products": "کالاها",
     "categories": "دسته‌بندی‌ها",
-    "units": "واحدها"
+    "units": "واحدها",
+    "suppliers": "تأمین‌کنندگان",
+    "customers": "مشتریان"
   },
   "home": {
     "apiStatus": "وضعیت سرویس",

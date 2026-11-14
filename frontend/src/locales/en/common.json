@@ -10,7 +10,9 @@
     "warehouses": "Warehouses",
     "products": "Products",
     "categories": "Categories",
-    "units": "Units"
+    "units": "Units",
+    "suppliers": "Suppliers",
+    "customers": "Customers"
   },
   "home": {
     "apiStatus": "Service status",

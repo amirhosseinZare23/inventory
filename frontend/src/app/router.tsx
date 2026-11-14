@@ -11,6 +11,7 @@ import { CreateOrganizationPage } from "@/features/organizations/CreateOrganizat
 import { MembersPage } from "@/features/organizations/MembersPage";
 import { OrganizationProvider } from "@/features/organizations/OrganizationProvider";
 import { RequireOrganization } from "@/features/organizations/RequireOrganization";
+import { PartyPage } from "@/features/parties/PartyPage";
 import { CategoriesPage } from "@/features/products/CategoriesPage";
 import { ProductsPage } from "@/features/products/ProductsPage";
 import { UnitsPage } from "@/features/products/UnitsPage";
@@ -47,6 +48,8 @@ export const router = createBrowserRouter([
           { path: "/products", element: <ProductsPage /> },
           { path: "/categories", element: <CategoriesPage /> },
           { path: "/units", element: <UnitsPage /> },
+          { path: "/suppliers", element: <PartyPage kind="suppliers" /> },
+          { path: "/customers", element: <PartyPage kind="customers" /> },
         ],
       },
     ],

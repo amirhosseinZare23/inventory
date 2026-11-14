@@ -64,3 +64,15 @@ export function applyFieldErrors<T extends FieldValues>(
   }
   return applied;
 }
+
+/**
+ * Text of a react-hook-form field error. Client-side (zod) messages are translation keys;
+ * server messages set with applyFieldErrors are already translated.
+ */
+export function fieldMessage(
+  error: { message?: string; type?: string } | undefined,
+  t: TFunction,
+): string | undefined {
+  if (!error?.message) return undefined;
+  return error.type === "server" ? error.message : t(error.message);
+}

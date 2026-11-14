@@ -164,6 +164,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List categorys
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["categories_list"];
+        put?: never;
+        /**
+         * Create a category
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a category
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["categories_retrieve"];
+        /**
+         * Replace a category
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        put: operations["categories_update"];
+        post?: never;
+        /**
+         * Deactivate a category
+         * @description Sets `is_active` to false; nothing is removed from the database. Roles: OWNER, ADMIN, MANAGER.
+         */
+        delete: operations["categories_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a category
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        patch: operations["categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/customers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List customers
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["customers_list"];
+        put?: never;
+        /**
+         * Create a customer
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["customers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a customer
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["customers_retrieve"];
+        /**
+         * Replace a customer
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        put: operations["customers_update"];
+        post?: never;
+        /**
+         * Deactivate a customer
+         * @description Sets `is_active` to false; nothing is removed from the database. Roles: OWNER, ADMIN, MANAGER.
+         */
+        delete: operations["customers_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a customer
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        patch: operations["customers_partial_update"];
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -255,6 +379,180 @@ export interface paths {
         patch: operations["organizations_partial_update"];
         trace?: never;
     };
+    "/api/v1/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List products
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["products_list"];
+        put?: never;
+        /**
+         * Create a product
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["products_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a product
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["products_retrieve"];
+        /**
+         * Replace a product
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        put: operations["products_update"];
+        post?: never;
+        /**
+         * Deactivate a product
+         * @description Sets `is_active` to false; nothing is removed from the database. Roles: OWNER, ADMIN, MANAGER.
+         */
+        delete: operations["products_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a product
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        patch: operations["products_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/suppliers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List suppliers
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["suppliers_list"];
+        put?: never;
+        /**
+         * Create a supplier
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["suppliers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/suppliers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a supplier
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["suppliers_retrieve"];
+        /**
+         * Replace a supplier
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        put: operations["suppliers_update"];
+        post?: never;
+        /**
+         * Deactivate a supplier
+         * @description Sets `is_active` to false; nothing is removed from the database. Roles: OWNER, ADMIN, MANAGER.
+         */
+        delete: operations["suppliers_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a supplier
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        patch: operations["suppliers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/units/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List units */
+        get: operations["units_list"];
+        put?: never;
+        /**
+         * Create a unit
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["units_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a unit */
+        get: operations["units_retrieve"];
+        /**
+         * Replace a unit
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        put: operations["units_update"];
+        post?: never;
+        /**
+         * Delete a unit
+         * @description Units have no active flag and are deleted for real. A unit used by a product cannot be deleted (409 `in_use`). Roles: OWNER, ADMIN, MANAGER.
+         */
+        delete: operations["units_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a unit
+         * @description Roles: OWNER, ADMIN, MANAGER.
+         */
+        patch: operations["units_partial_update"];
+        trace?: never;
+    };
     "/api/v1/users/me/": {
         parameters: {
             query?: never;
@@ -276,10 +574,138 @@ export interface paths {
         patch: operations["users_me_partial_update"];
         trace?: never;
     };
+    "/api/v1/warehouses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List warehouses
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["warehouses_list"];
+        put?: never;
+        /**
+         * Create a warehouse
+         * @description Roles: OWNER, ADMIN.
+         */
+        post: operations["warehouses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a warehouse
+         * @description DELETE deactivates the record instead of removing it.
+         *
+         *     Business records (products, warehouses, suppliers, customers) are referenced by
+         *     historical documents, so they are kept and marked `is_active = False`.
+         */
+        get: operations["warehouses_retrieve"];
+        /**
+         * Replace a warehouse
+         * @description Roles: OWNER, ADMIN.
+         */
+        put: operations["warehouses_update"];
+        post?: never;
+        /**
+         * Deactivate a warehouse
+         * @description Sets `is_active` to false; nothing is removed from the database. Roles: OWNER, ADMIN.
+         */
+        delete: operations["warehouses_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * Update a warehouse
+         * @description Roles: OWNER, ADMIN.
+         */
+        patch: operations["warehouses_partial_update"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Category: {
+            readonly id: number;
+            name: string;
+            parent?: number | null;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        CategoryRequest: {
+            name: string;
+            parent?: number | null;
+            is_active?: boolean;
+        };
+        CategorySummary: {
+            readonly id: number;
+            readonly name: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Customer: {
+            readonly id: number;
+            name: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        CustomerRequest: {
+            name: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
+        };
         Detail: {
             detail: string;
         };
@@ -367,6 +793,36 @@ export interface components {
             readonly name: string;
             readonly slug: string;
         };
+        PaginatedCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Category"][];
+        };
+        PaginatedCustomerList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Customer"][];
+        };
         PaginatedMemberList: {
             /** @example 123 */
             count: number;
@@ -397,6 +853,66 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Organization"][];
         };
+        PaginatedProductList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Product"][];
+        };
+        PaginatedSupplierList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Supplier"][];
+        };
+        PaginatedUnitList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Unit"][];
+        };
+        PaginatedWarehouseList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Warehouse"][];
+        };
         PasswordChangeRequest: {
             old_password: string;
             new_password: string;
@@ -409,6 +925,32 @@ export interface components {
         PasswordResetRequestRequest: {
             /** Format: email */
             email: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedCategoryRequest: {
+            name?: string;
+            parent?: number | null;
+            is_active?: boolean;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedCustomerRequest: {
+            name?: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
         };
         /** @description The current user and the organizations they belong to. Email cannot be changed here. */
         PatchedMeRequest: {
@@ -423,11 +965,126 @@ export interface components {
             name?: string;
         };
         /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedProductRequest: {
+            name?: string;
+            /** @description Stock keeping unit, unique per organization. */
+            sku?: string;
+            barcode?: string;
+            description?: string;
+            category?: number | null;
+            unit?: number;
+            /** Format: decimal */
+            purchase_price?: string;
+            /** Format: decimal */
+            selling_price?: string;
+            /** Format: decimal */
+            minimum_stock?: string;
+            is_active?: boolean;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedSupplierRequest: {
+            name?: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedUnitRequest: {
+            name?: string;
+            symbol?: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedWarehouseRequest: {
+            name?: string;
+            code?: string;
+            address?: string;
+            manager?: number | null;
+            is_active?: boolean;
+        };
+        /**
          * @description * `fa` - Persian
          *     * `en` - English
          * @enum {string}
          */
         PreferredLanguageEnum: "fa" | "en";
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Product: {
+            readonly id: number;
+            name: string;
+            /** @description Stock keeping unit, unique per organization. */
+            sku: string;
+            barcode?: string;
+            description?: string;
+            category?: number | null;
+            readonly category_detail: components["schemas"]["CategorySummary"];
+            unit: number;
+            readonly unit_detail: components["schemas"]["UnitSummary"];
+            /** Format: decimal */
+            purchase_price?: string;
+            /** Format: decimal */
+            selling_price?: string;
+            /** Format: decimal */
+            minimum_stock?: string;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        ProductRequest: {
+            name: string;
+            /** @description Stock keeping unit, unique per organization. */
+            sku: string;
+            barcode?: string;
+            description?: string;
+            category?: number | null;
+            unit: number;
+            /** Format: decimal */
+            purchase_price?: string;
+            /** Format: decimal */
+            selling_price?: string;
+            /** Format: decimal */
+            minimum_stock?: string;
+            is_active?: boolean;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -443,6 +1100,39 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Supplier: {
+            readonly id: number;
+            name: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        SupplierRequest: {
+            name: string;
+            email?: string;
+            phone?: string;
+            address?: string;
+            is_active?: boolean;
+        };
         TokenObtainPairRequest: {
             email: string;
             password: string;
@@ -456,12 +1146,77 @@ export interface components {
         TokenRefreshRequest: {
             refresh: string;
         };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Unit: {
+            readonly id: number;
+            name: string;
+            symbol: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        UnitRequest: {
+            name: string;
+            symbol: string;
+        };
+        UnitSummary: {
+            readonly id: number;
+            readonly name: string;
+            readonly symbol: string;
+        };
         User: {
             readonly id: number;
             /** Format: email */
             readonly email: string;
             readonly full_name: string;
             readonly preferred_language: components["schemas"]["PreferredLanguageEnum"];
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        Warehouse: {
+            readonly id: number;
+            name: string;
+            code: string;
+            address?: string;
+            manager?: number | null;
+            is_active?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        WarehouseRequest: {
+            name: string;
+            code: string;
+            address?: string;
+            manager?: number | null;
+            is_active?: boolean;
         };
     };
     responses: never;
@@ -734,6 +1489,670 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                parent?: number;
+                parent__isnull?: boolean;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCategoryList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CategoryRequest"];
+                "multipart/form-data": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CategoryRequest"];
+                "multipart/form-data": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this category. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCategoryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCategoryRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCustomerList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerRequest"];
+                "multipart/form-data": components["schemas"]["CustomerRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this customer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this customer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CustomerRequest"];
+                "multipart/form-data": components["schemas"]["CustomerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this customer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    customers_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this customer. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCustomerRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedCustomerRequest"];
+                "multipart/form-data": components["schemas"]["PatchedCustomerRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Customer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1176,6 +2595,996 @@ export interface operations {
             };
         };
     };
+    products_list: {
+        parameters: {
+            query?: {
+                category?: number;
+                is_active?: boolean;
+                /** @description Maximum selling price */
+                max_price?: number;
+                /** @description Minimum selling price */
+                min_price?: number;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                unit?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductRequest"];
+                "multipart/form-data": components["schemas"]["ProductRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this product. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this product. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProductRequest"];
+                "multipart/form-data": components["schemas"]["ProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this product. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this product. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProductRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProductRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSupplierList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierRequest"];
+                "multipart/form-data": components["schemas"]["SupplierRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this supplier. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this supplier. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SupplierRequest"];
+                "multipart/form-data": components["schemas"]["SupplierRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this supplier. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    suppliers_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this supplier. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSupplierRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSupplierRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSupplierRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Supplier"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedUnitList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UnitRequest"];
+                "multipart/form-data": components["schemas"]["UnitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this unit. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this unit. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["UnitRequest"];
+                "multipart/form-data": components["schemas"]["UnitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this unit. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this unit. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUnitRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUnitRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUnitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     users_me_retrieve: {
         parameters: {
             query?: never;
@@ -1235,6 +3644,337 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWarehouseList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WarehouseRequest"];
+                "multipart/form-data": components["schemas"]["WarehouseRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this warehouse. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this warehouse. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WarehouseRequest"];
+                "multipart/form-data": components["schemas"]["WarehouseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this warehouse. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                /** @description A unique integer value identifying this warehouse. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedWarehouseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedWarehouseRequest"];
+                "multipart/form-data": components["schemas"]["PatchedWarehouseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

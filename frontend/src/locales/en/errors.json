@@ -24,6 +24,10 @@
     "password_invalid": "The password is not valid (too short, too common or only digits).",
     "invalid_choice": "The selected option is not valid.",
     "user_not_found": "No user is registered with this email.",
-    "already_member": "This user is already a member."
-  }
+    "already_member": "This user is already a member.",
+    "not_a_member": "This user is not a member of the organization.",
+    "inactive": "The selected item is inactive.",
+    "cycle": "A category cannot be placed under itself."
+  },
+  "in_use": "This item is used by other records and cannot be deleted."
 }

@@ -6,7 +6,8 @@
     "en": "English"
   },
   "nav": {
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "warehouses": "Warehouses"
   },
   "home": {
     "apiStatus": "Service status",
@@ -24,12 +25,22 @@
     "create": "Create",
     "close": "Close",
     "confirm": "Confirm",
-    "back": "Back"
+    "back": "Back",
+    "deactivate": "Deactivate",
+    "activate": "Activate"
   },
   "status": {
     "active": "Active",
     "inactive": "Inactive",
     "loading": "Loading...",
     "empty": "Nothing found"
+  },
+  "table": {
+    "total": "Total: {{value}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "filters": {
+    "all": "All"
   }
 }

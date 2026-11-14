@@ -1,0 +1,12 @@
+{
+  "title": "Warehouses",
+  "new": "New warehouse",
+  "edit": "Edit warehouse",
+  "name": "Warehouse name",
+  "code": "Warehouse code",
+  "address": "Address",
+  "manager": "Manager",
+  "noManager": "No manager",
+  "deactivateTitle": "Deactivate this warehouse?",
+  "deactivateHelp": "The warehouse is not deleted and its history is kept; it just cannot be used in new operations."
+}

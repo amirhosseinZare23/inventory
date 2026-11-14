@@ -1,0 +1,54 @@
+{
+  "appName": "Inventory Management",
+  "language": "Language",
+  "languages": {
+    "fa": "فارسی",
+    "en": "English"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "warehouses": "Warehouses",
+    "products": "Products",
+    "categories": "Categories",
+    "units": "Units",
+    "suppliers": "Suppliers",
+    "customers": "Customers",
+    "inventory": "Inventory",
+    "lowStock": "Low stock",
+    "movements": "Stock movements"
+  },
+  "home": {
+    "apiStatus": "Service status",
+    "ok": "Running",
+    "unreachable": "Unreachable",
+    "sampleNumber": "Sample number",
+    "sampleDate": "Sample date"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "search": "Search",
+    "create": "Create",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "deactivate": "Deactivate",
+    "activate": "Activate"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "loading": "Loading...",
+    "empty": "Nothing found"
+  },
+  "table": {
+    "total": "Total: {{value}}",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "filters": {
+    "all": "All"
+  }
+}

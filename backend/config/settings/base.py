@@ -7,6 +7,7 @@ variables (or the `.env` file in the repository root) with python-decouple.
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -47,6 +48,7 @@ INSTALLED_APPS = [
     "apps.transfers",
     "apps.audit",
     "apps.reports",
+    "apps.notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -178,6 +180,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Transfers", "description": "Stock transfers between warehouses"},
         {"name": "Audit", "description": "Activity log of the organization"},
         {"name": "Reports", "description": "Inventory, movement, purchase and sales reports"},
+        {"name": "Notifications", "description": "Messages for the current user"},
     ],
 }
 
@@ -194,3 +197,9 @@ CELERY_TASK_TIME_LIMIT = 10 * 60
 CELERY_TASK_SOFT_TIME_LIMIT = 9 * 60
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "low-stock-digest": {
+        "task": "apps.notifications.tasks.send_low_stock_digest",
+        "schedule": crontab(hour=7, minute=0),
+    },
+}

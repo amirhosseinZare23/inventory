@@ -19,7 +19,7 @@ from functools import reduce
 from operator import or_
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 
 from apps.audit import actions as audit_actions
 from apps.audit.services import record
@@ -174,7 +174,9 @@ def apply_stock_changes(
 
     for balance in locked.values():
         balance.save(update_fields=["quantity", "updated_at"])
-    return [StockMovement.objects.create(**data) for data in movements]
+    created = [StockMovement.objects.create(**data) for data in movements]
+    _schedule_low_stock_checks(organization, changes)
+    return created
 
 
 def apply_stock_change(
@@ -299,3 +301,34 @@ def adjust_stock(
 
 def _movement_by_key(organization, key: str) -> StockMovement | None:
     return StockMovement.objects.filter(organization=organization, idempotency_key=key).first()
+
+
+def _schedule_low_stock_checks(organization, changes: list[StockChange]) -> None:
+    """Schedule a notification for every product whose total stock (all warehouses) just
+    went from at-or-above its minimum to below it.
+
+    The task is sent with transaction.on_commit: if the transaction rolls back, nothing is
+    sent, and the worker never runs before the new quantities are committed.
+    """
+    # Imported here: the notifications app depends on inventory, not the other way round.
+    from apps.notifications.tasks import send_low_stock_notification
+
+    delta: dict[int, Decimal] = {}
+    for change in changes:
+        if change.product.minimum_stock > 0:
+            delta[change.product.pk] = delta.get(change.product.pk, Decimal("0")) + change.quantity
+    decreased = [product_id for product_id, value in delta.items() if value < 0]
+    if not decreased:
+        return
+    totals = dict(
+        InventoryBalance.objects.filter(organization=organization, product_id__in=decreased)
+        .values("product_id")
+        .annotate(total=Sum("quantity"))
+        .values_list("product_id", "total")
+    )
+    minimums = {c.product.pk: c.product.minimum_stock for c in changes}
+    for product_id in decreased:
+        after = totals.get(product_id, Decimal("0"))
+        before = after - delta[product_id]
+        if before >= minimums[product_id] > after:
+            transaction.on_commit(lambda pid=product_id: send_low_stock_notification.delay(pid))

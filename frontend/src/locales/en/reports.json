@@ -1,0 +1,28 @@
+{
+  "title": "Reports",
+  "tabs": {
+    "valuation": "Inventory valuation",
+    "movements": "Stock movements",
+    "purchases": "Purchases",
+    "sales": "Sales"
+  },
+  "allWarehouses": "All warehouses",
+  "from": "From",
+  "to": "To",
+  "totalValue": "Total inventory value",
+  "sku": "SKU",
+  "product": "Product",
+  "quantity": "Quantity",
+  "unitCost": "Unit cost",
+  "value": "Value",
+  "totalIn": "In",
+  "totalOut": "Out",
+  "net": "Net",
+  "bySupplier": "By supplier",
+  "byCustomer": "By customer",
+  "topPurchased": "Most purchased products",
+  "topSold": "Most sold products",
+  "supplier": "Supplier",
+  "customer": "Customer",
+  "orders": "Orders"
+}

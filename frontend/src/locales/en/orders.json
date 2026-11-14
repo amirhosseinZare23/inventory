@@ -1,0 +1,20 @@
+{
+  "number": "Number",
+  "date": "Date",
+  "status": "Status",
+  "total": "Total",
+  "note": "Note",
+  "product": "Product",
+  "quantity": "Quantity",
+  "unitPrice": "Unit price",
+  "lineTotal": "Line total",
+  "addLine": "Add line",
+  "removeLine": "Remove line",
+  "ordered": "Ordered",
+  "received": "Received",
+  "outstanding": "Outstanding",
+  "allStatuses": "All statuses",
+  "available": "Available",
+  "requested": "Requested",
+  "availableHint": "In stock in this warehouse: {{value}}"
+}

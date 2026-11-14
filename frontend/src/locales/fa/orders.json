@@ -1,0 +1,20 @@
+{
+  "number": "شماره",
+  "date": "تاریخ",
+  "status": "وضعیت",
+  "total": "جمع کل",
+  "note": "توضیحات",
+  "product": "کالا",
+  "quantity": "تعداد",
+  "unitPrice": "قیمت واحد",
+  "lineTotal": "جمع ردیف",
+  "addLine": "افزودن ردیف",
+  "removeLine": "حذف ردیف",
+  "ordered": "سفارش‌داده‌شده",
+  "received": "دریافت‌شده",
+  "outstanding": "باقی‌مانده",
+  "allStatuses": "همه وضعیت‌ها",
+  "available": "موجود",
+  "requested": "درخواستی",
+  "availableHint": "موجودی در این انبار: {{value}}"
+}

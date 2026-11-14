@@ -5,7 +5,9 @@ from django.utils.text import slugify
 from rest_framework.exceptions import ErrorDetail, PermissionDenied, ValidationError
 
 from apps.accounts.models import User
-from apps.organizations.models import Membership, Organization, Role
+from apps.audit import actions as audit_actions
+from apps.audit.services import diff, record
+from apps.organizations.models import Membership, Organization, OrganizationSequence, Role
 from common.exceptions import LastOwnerError
 
 
@@ -88,8 +90,17 @@ def add_member(
         existing.role = role
         existing.is_active = True
         existing.save(update_fields=["role", "is_active", "updated_at"])
-        return existing
-    return Membership.objects.create(organization=organization, user=user, role=role)
+        membership = existing
+    else:
+        membership = Membership.objects.create(organization=organization, user=user, role=role)
+    record(
+        organization=organization,
+        actor=actor.user,
+        action=audit_actions.MEMBER_ADDED,
+        resource=membership,
+        changes={"after": {"user": user.email, "role": role}},
+    )
+    return membership
 
 
 @transaction.atomic
@@ -114,11 +125,20 @@ def change_member(
     if loses_ownership:
         _ensure_another_owner_remains(target=membership)
 
+    before = {"role": membership.role, "is_active": membership.is_active}
     if role is not None:
         membership.role = role
     if is_active is not None:
         membership.is_active = is_active
     membership.save(update_fields=["role", "is_active", "updated_at"])
+    record(
+        organization=membership.organization,
+        actor=actor.user,
+        action=audit_actions.MEMBER_CHANGED,
+        resource=membership,
+        changes=diff(before, {"role": membership.role, "is_active": membership.is_active}),
+        metadata={"user": membership.user.email},
+    )
     return membership
 
 
@@ -129,4 +149,35 @@ def remove_member(*, membership: Membership, actor: Membership) -> None:
         _ensure_can_manage_target(actor=actor, target=membership)
     if membership.role == Role.OWNER and membership.is_active:
         _ensure_another_owner_remains(target=membership)
+    # Recorded before the delete, while the row still has its ID.
+    record(
+        organization=membership.organization,
+        actor=actor.user,
+        action=audit_actions.MEMBER_REMOVED,
+        resource=membership,
+        changes={"before": {"user": membership.user.email, "role": membership.role}},
+    )
     membership.delete()
+
+
+# --- Document numbers ------------------------------------------------------------------
+
+
+def next_number(*, organization: Organization, key: str, width: int = 6) -> str:
+    """Return the next document number, for example "PO-000001".
+
+    Must run inside a transaction: the sequence row stays locked until the document that
+    uses the number is saved and committed.
+    """
+    if not transaction.get_connection().in_atomic_block:
+        raise RuntimeError("next_number() must be called inside transaction.atomic().")
+    # INSERT ... ON CONFLICT DO NOTHING creates the counter the first time.
+    OrganizationSequence.objects.bulk_create(
+        [OrganizationSequence(organization=organization, key=key)], ignore_conflicts=True
+    )
+    sequence = OrganizationSequence.objects.select_for_update().get(
+        organization=organization, key=key
+    )
+    sequence.last_value += 1
+    sequence.save(update_fields=["last_value"])
+    return f"{key}-{sequence.last_value:0{width}d}"

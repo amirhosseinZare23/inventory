@@ -14,6 +14,9 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { to: "/", label: "common:nav.dashboard" },
   { to: "/inventory", label: "common:nav.inventory" },
+  { to: "/purchases", label: "common:nav.purchases" },
+  { to: "/sales", label: "common:nav.sales" },
+  { to: "/transfers", label: "common:nav.transfers" },
   { to: "/inventory/low-stock", label: "common:nav.lowStock", badge: "lowStock" },
   { to: "/inventory/movements", label: "common:nav.movements" },
   { to: "/products", label: "common:nav.products" },
@@ -22,5 +25,7 @@ export const navItems: NavItem[] = [
   { to: "/warehouses", label: "common:nav.warehouses" },
   { to: "/suppliers", label: "common:nav.suppliers" },
   { to: "/customers", label: "common:nav.customers" },
+  { to: "/reports", label: "common:nav.reports", roles: ROLE_SETS.REPORT_ROLES },
+  { to: "/audit", label: "common:nav.audit", roles: ROLE_SETS.ADMIN_UP },
   { to: "/members", label: "organizations:members", roles: ROLE_SETS.ADMIN_UP },
 ];

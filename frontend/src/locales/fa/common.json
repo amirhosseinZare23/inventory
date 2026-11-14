@@ -15,14 +15,12 @@
     "customers": "مشتریان",
     "inventory": "موجودی",
     "lowStock": "کمبود موجودی",
-    "movements": "گردش کالا"
-  },
-  "home": {
-    "apiStatus": "وضعیت سرویس",
-    "ok": "فعال",
-    "unreachable": "در دسترس نیست",
-    "sampleNumber": "نمونه عدد",
-    "sampleDate": "نمونه تاریخ"
+    "movements": "گردش کالا",
+    "purchases": "سفارش‌های خرید",
+    "sales": "سفارش‌های فروش",
+    "transfers": "انتقال بین انبارها",
+    "reports": "گزارش‌ها",
+    "audit": "سوابق فعالیت"
   },
   "actions": {
     "save": "ذخیره",
@@ -50,5 +48,8 @@
   },
   "filters": {
     "all": "همه"
+  },
+  "dates": {
+    "jalaliHint": "تاریخ شمسی را به شکل ۱۴۰۵/۰۸/۲۳ وارد کنید"
   }
 }

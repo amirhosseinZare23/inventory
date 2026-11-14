@@ -52,3 +52,13 @@ def low_stock_products(organization=None):
     return inventory_summary(organization).filter(
         is_active=True, minimum_stock__gt=0, total_quantity__lt=F("minimum_stock")
     )
+
+
+def available_quantities(*, organization, warehouse, product_ids) -> dict[int, Decimal]:
+    """Current quantity of each product in one warehouse; products without a balance get 0."""
+    found = dict(
+        InventoryBalance.objects.filter(
+            organization=organization, warehouse=warehouse, product_id__in=product_ids
+        ).values_list("product_id", "quantity")
+    )
+    return {product_id: found.get(product_id, Decimal("0")) for product_id in product_ids}

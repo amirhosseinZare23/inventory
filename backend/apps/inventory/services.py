@@ -21,6 +21,8 @@ from operator import or_
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
+from apps.audit import actions as audit_actions
+from apps.audit.services import record
 from apps.inventory.models import (
     AdjustmentReason,
     InventoryBalance,
@@ -268,6 +270,22 @@ def adjust_stock(
                 reason=reason,
                 note=note,
                 idempotency_key=idempotency_key,
+            )
+            record(
+                organization=organization,
+                actor=user,
+                action=audit_actions.STOCK_ADJUSTMENT,
+                resource=movement,
+                changes={
+                    "before": {"quantity": str(movement.balance_after - movement.quantity)},
+                    "after": {"quantity": str(movement.balance_after)},
+                },
+                metadata={
+                    "product": product.pk,
+                    "sku": product.sku,
+                    "warehouse": warehouse.pk,
+                    "reason": reason,
+                },
             )
     except IntegrityError:
         # A parallel request with the same key won the race (unique constraint).

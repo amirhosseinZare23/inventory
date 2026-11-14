@@ -15,14 +15,12 @@
     "customers": "Customers",
     "inventory": "Inventory",
     "lowStock": "Low stock",
-    "movements": "Stock movements"
-  },
-  "home": {
-    "apiStatus": "Service status",
-    "ok": "Running",
-    "unreachable": "Unreachable",
-    "sampleNumber": "Sample number",
-    "sampleDate": "Sample date"
+    "movements": "Stock movements",
+    "purchases": "Purchase orders",
+    "sales": "Sales orders",
+    "transfers": "Transfers",
+    "reports": "Reports",
+    "audit": "Audit log"
   },
   "actions": {
     "save": "Save",
@@ -50,5 +48,8 @@
   },
   "filters": {
     "all": "All"
+  },
+  "dates": {
+    "jalaliHint": "Enter a Persian date such as 1405/08/23"
   }
 }

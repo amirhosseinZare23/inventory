@@ -1,0 +1,10 @@
+{
+  "title": "Dashboard",
+  "inventoryValue": "Total inventory value",
+  "lowStock": "Low-stock products",
+  "awaitingApproval": "Purchases awaiting approval",
+  "awaitingReceipt": "Purchases awaiting receipt",
+  "awaitingDispatch": "Sales awaiting dispatch",
+  "recentMovements": "Recent stock movements",
+  "noActivity": "No stock movements yet."
+}

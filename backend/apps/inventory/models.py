@@ -14,8 +14,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.db import models
 
-from common.exceptions import ImmutableRecordError
-from common.models import OrganizationOwnedModel
+from common.models import AppendOnlyModel, OrganizationOwnedModel
 
 
 class InventoryBalance(OrganizationOwnedModel):
@@ -61,17 +60,7 @@ class AdjustmentReason(models.TextChoices):
     OTHER = "OTHER", "Other"
 
 
-class ImmutableQuerySet(models.QuerySet):
-    """Blocks bulk changes, which would bypass the model's save() and delete() checks."""
-
-    def update(self, **kwargs):
-        raise ImmutableRecordError("Stock movements cannot be updated.")
-
-    def delete(self):
-        raise ImmutableRecordError("Stock movements cannot be deleted.")
-
-
-class StockMovement(models.Model):
+class StockMovement(AppendOnlyModel):
     organization = models.ForeignKey(
         "organizations.Organization", on_delete=models.PROTECT, related_name="+"
     )
@@ -99,8 +88,6 @@ class StockMovement(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
-    objects = ImmutableQuerySet.as_manager()
-
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [
@@ -127,11 +114,3 @@ class StockMovement(models.Model):
 
     def __str__(self) -> str:
         return f"{self.movement_type} {self.quantity} of {self.product_id}@{self.warehouse_id}"
-
-    def save(self, *args, **kwargs):
-        if not self._state.adding:
-            raise ImmutableRecordError("Stock movements cannot be updated.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        raise ImmutableRecordError("Stock movements cannot be deleted.")

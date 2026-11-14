@@ -41,3 +41,13 @@ def test_without_organization_nothing_is_accepted(organization):
     serializer = _Serializer(data={"membership": membership.id}, context={})
 
     assert not serializer.is_valid()
+
+
+def test_missing_boolean_in_form_data_keeps_model_default(org_client):
+    from apps.organizations.models import Role
+
+    # Form-encoded body (not JSON) without is_active.
+    response = org_client(Role.ADMIN).post("/api/v1/warehouses/", {"name": "W", "code": "W-1"})
+
+    assert response.status_code == 201
+    assert response.json()["is_active"] is True

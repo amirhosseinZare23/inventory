@@ -1,12 +1,22 @@
+from django.db import transaction
 from django.db.models import ProtectedError
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import generics, status
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from apps.products import services
 from apps.products.filters import ProductFilter
-from apps.products.models import Category, Unit
+from apps.products.models import Category, ProductImport, Unit
 from apps.products.selectors import product_list
-from apps.products.serializers import CategorySerializer, ProductSerializer, UnitSerializer
+from apps.products.serializers import (
+    CategorySerializer,
+    ProductImportSerializer,
+    ProductImportUploadSerializer,
+    ProductSerializer,
+    UnitSerializer,
+)
+from apps.products.tasks import process_product_import
 from common.cache import (
     bump_version_on_commit,
     get_version,
@@ -18,7 +28,7 @@ from common.cache import (
 from common.exceptions import InUseError
 from common.permissions import MANAGER_UP, read_any_write
 from common.schema import ErrorResponseSerializer, crud_schema
-from common.tenancy import OrganizationScopedViewSet, SoftDeleteMixin
+from common.tenancy import OrganizationScopedMixin, OrganizationScopedViewSet, SoftDeleteMixin
 
 
 @extend_schema_view(
@@ -109,6 +119,7 @@ class ProductViewSet(OrganizationScopedViewSet):
     search_fields = ["name", "sku", "barcode"]
     ordering_fields = ["name", "sku", "selling_price", "created_at"]
     ordering = ["name"]
+    lookup_value_regex = r"\d+"  # keeps /products/import/ from being read as a product ID
 
     # Writes go through the product services so they are recorded in the audit log.
     def perform_create(self, serializer):
@@ -125,3 +136,54 @@ class ProductViewSet(OrganizationScopedViewSet):
 
     def perform_destroy(self, instance):
         services.deactivate_product(product=instance, user=self.request.user)
+
+
+class ProductImportCreateView(OrganizationScopedMixin, generics.GenericAPIView):
+    queryset = ProductImport.objects.all()
+    serializer_class = ProductImportUploadSerializer
+    parser_classes = [MultiPartParser]
+    role_map = {"post": MANAGER_UP}
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Import products from CSV",
+        description="Uploads a CSV file and returns 202. A background worker validates every "
+        "row like the product API; invalid rows are reported with their row number and error "
+        "codes and do not stop the import. Roles: OWNER, ADMIN, MANAGER.",
+        request={"multipart/form-data": ProductImportUploadSerializer},
+        responses={
+            202: ProductImportSerializer,
+            400: ErrorResponseSerializer,
+            403: ErrorResponseSerializer,
+        },
+    )
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        product_import = ProductImport.objects.create(
+            organization=request.organization,
+            requested_by=request.user,
+            file=serializer.validated_data["file"],
+        )
+        transaction.on_commit(lambda: process_product_import.delay(product_import.pk))
+        return Response(
+            ProductImportSerializer(product_import).data, status=status.HTTP_202_ACCEPTED
+        )
+
+
+class ProductImportDetailView(OrganizationScopedMixin, generics.RetrieveAPIView):
+    queryset = ProductImport.objects.all()
+    serializer_class = ProductImportSerializer
+    role_map = {"default": MANAGER_UP}
+
+    @extend_schema(
+        tags=["Products"],
+        summary="Get a product import",
+        responses={
+            200: ProductImportSerializer,
+            404: ErrorResponseSerializer,
+            403: ErrorResponseSerializer,
+        },
+    )
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)

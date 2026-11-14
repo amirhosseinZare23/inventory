@@ -48,6 +48,7 @@ paths:
           - MEMBER_ADDED
           - MEMBER_CHANGED
           - MEMBER_REMOVED
+          - PRODUCTS_IMPORTED
           - PRODUCT_CREATED
           - PRODUCT_DEACTIVATED
           - PRODUCT_UPDATED
@@ -67,6 +68,7 @@ paths:
           * `MEMBER_ADDED` - MEMBER_ADDED
           * `MEMBER_CHANGED` - MEMBER_CHANGED
           * `MEMBER_REMOVED` - MEMBER_REMOVED
+          * `PRODUCTS_IMPORTED` - PRODUCTS_IMPORTED
           * `PRODUCT_CREATED` - PRODUCT_CREATED
           * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
           * `PRODUCT_UPDATED` - PRODUCT_UPDATED
@@ -2398,8 +2400,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2446,8 +2448,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2512,8 +2514,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2578,8 +2580,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2602,6 +2604,92 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
         '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import/:
+    post:
+      operationId: products_import_create
+      description: 'Uploads a CSV file and returns 202. A background worker validates
+        every row like the product API; invalid rows are reported with their row number
+        and error codes and do not stop the import. Roles: OWNER, ADMIN, MANAGER.'
+      summary: Import products from CSV
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Products
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImportUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import/{id}/:
+    get:
+      operationId: products_import_retrieve
+      summary: Get a product import
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Products
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImport'
+          description: ''
+        '404':
           content:
             application/json:
               schema:
@@ -6991,6 +7079,80 @@ components:
       - unit
       - unit_detail
       - updated_at
+    ProductImport:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProductImportStatusEnum'
+          readOnly: true
+        total_rows:
+          type: integer
+          readOnly: true
+        created_count:
+          type: integer
+          readOnly: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImportRowError'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_count
+      - errors
+      - finished_at
+      - id
+      - status
+      - total_rows
+    ProductImportRowError:
+      type: object
+      properties:
+        row:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - errors
+      - row
+    ProductImportStatusEnum:
+      enum:
+      - PENDING
+      - RUNNING
+      - DONE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `RUNNING` - Running
+        * `DONE` - Done
+        * `FAILED` - Failed
+    ProductImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: CSV with columns name, sku, barcode, category, unit, purchase_price,
+            selling_price, minimum_stock. UTF-8. At most 2 MB.
+      required:
+      - file
     ProductRef:
       type: object
       properties:

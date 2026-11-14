@@ -1,0 +1,87 @@
+from drf_spectacular.utils import OpenApiExample, extend_schema, extend_schema_view
+from rest_framework import mixins, status, viewsets
+from rest_framework.response import Response
+
+from apps.sales.filters import SalesOrderFilter
+from apps.sales.selectors import sales_order_list
+from apps.sales.serializers import SalesOrderSerializer, SalesOrderWriteSerializer
+from apps.sales.services import create_sales_order, update_sales_order
+from common.permissions import ANY_MEMBER, OPERATOR_UP
+from common.schema import ErrorResponseSerializer
+from common.tenancy import OrganizationScopedMixin
+
+ERRORS = {
+    400: ErrorResponseSerializer,
+    401: ErrorResponseSerializer,
+    403: ErrorResponseSerializer,
+    404: ErrorResponseSerializer,
+}
+
+
+@extend_schema_view(
+    list=extend_schema(summary="List sales orders"),
+    retrieve=extend_schema(
+        summary="Get a sales order", responses={200: SalesOrderSerializer, **ERRORS}
+    ),
+    create=extend_schema(
+        summary="Create a sales order",
+        description="Creates a DRAFT order. `unit_price` defaults to the product's selling price "
+        "and is stored on the line. Does not change stock. Roles: OWNER, ADMIN, MANAGER, OPERATOR.",
+        request=SalesOrderWriteSerializer,
+        responses={201: SalesOrderSerializer, **ERRORS},
+        examples=[
+            OpenApiExample(
+                "Sell 10 bearings",
+                value={"customer": 3, "warehouse": 1, "items": [{"product": 10, "quantity": "10"}]},
+                request_only=True,
+            )
+        ],
+    ),
+    partial_update=extend_schema(
+        summary="Update a draft sales order",
+        description="Only DRAFT orders can be changed. Sending `items` replaces all lines.",
+        request=SalesOrderWriteSerializer,
+        responses={200: SalesOrderSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    ),
+)
+@extend_schema(tags=["Sales"])
+class SalesOrderViewSet(
+    OrganizationScopedMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    queryset = sales_order_list()
+    serializer_class = SalesOrderSerializer
+    http_method_names = ["get", "post", "patch", "head", "options"]
+    role_map = {"default": ANY_MEMBER, "create": OPERATOR_UP, "partial_update": OPERATOR_UP}
+    filterset_class = SalesOrderFilter
+    search_fields = ["number", "customer__name"]
+    ordering_fields = ["created_at", "number"]
+    lookup_value_regex = r"\d+"
+
+    def get_serializer_class(self):
+        if self.action in ("create", "partial_update"):
+            return SalesOrderWriteSerializer
+        return SalesOrderSerializer
+
+    def _respond(self, order, http_status=status.HTTP_200_OK):
+        fresh = self.get_queryset().get(pk=order.pk)
+        return Response(SalesOrderSerializer(fresh).data, status=http_status)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order = create_sales_order(
+            organization=request.organization, user=request.user, **serializer.validated_data
+        )
+        return self._respond(order, status.HTTP_201_CREATED)
+
+    def partial_update(self, request, *args, **kwargs):
+        order = self.get_object()
+        serializer = self.get_serializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        order = update_sales_order(order=order, **serializer.validated_data)
+        return self._respond(order)

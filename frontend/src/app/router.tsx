@@ -18,6 +18,8 @@ import { PurchaseDetailPage } from "@/features/purchases/PurchaseDetailPage";
 import { PurchasesPage } from "@/features/purchases/PurchasesPage";
 import { SalesDetailPage } from "@/features/sales/SalesDetailPage";
 import { SalesPage } from "@/features/sales/SalesPage";
+import { TransferDetailPage } from "@/features/transfers/TransferDetailPage";
+import { TransfersPage } from "@/features/transfers/TransfersPage";
 import { CategoriesPage } from "@/features/products/CategoriesPage";
 import { ProductsPage } from "@/features/products/ProductsPage";
 import { UnitsPage } from "@/features/products/UnitsPage";
@@ -56,6 +58,8 @@ export const router = createBrowserRouter([
           { path: "/purchases/:id", element: <PurchaseDetailPage /> },
           { path: "/sales", element: <SalesPage /> },
           { path: "/sales/:id", element: <SalesDetailPage /> },
+          { path: "/transfers", element: <TransfersPage /> },
+          { path: "/transfers/:id", element: <TransferDetailPage /> },
           { path: "/inventory/low-stock", element: <LowStockPage /> },
           { path: "/inventory/movements", element: <MovementsPage /> },
           { path: "/products", element: <ProductsPage /> },

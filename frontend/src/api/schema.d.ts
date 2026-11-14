@@ -869,6 +869,108 @@ export interface paths {
         patch: operations["suppliers_partial_update"];
         trace?: never;
     };
+    "/api/v1/transfers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List stock transfers */
+        get: operations["transfers_list"];
+        put?: never;
+        /**
+         * Create a stock transfer
+         * @description Creates a DRAFT transfer between two different warehouses (400 `same_warehouse` otherwise). Does not change stock. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["transfers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a stock transfer */
+        get: operations["transfers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a draft stock transfer
+         * @description Only DRAFT transfers can be changed. Sending `items` replaces all lines.
+         */
+        patch: operations["transfers_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/transfers/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a stock transfer
+         * @description DRAFT or IN_TRANSIT -> CANCELLED. From IN_TRANSIT the goods return to the source warehouse (TRANSFER_RETURN movements). A received transfer cannot be cancelled. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["transfers_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{id}/receive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive a stock transfer
+         * @description IN_TRANSIT -> RECEIVED. Adds the goods to the destination warehouse (TRANSFER_IN movements). A transfer cannot be received twice (409 `invalid_state`). Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["transfers_receive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfers/{id}/ship/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ship a stock transfer
+         * @description DRAFT -> IN_TRANSIT. Removes the goods from the source warehouse (TRANSFER_OUT movements). 409 `insufficient_stock` if the source does not have enough; nothing changes then. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["transfers_ship_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/units/": {
         parameters: {
             query?: never;
@@ -1354,6 +1456,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["StockMovement"][];
         };
+        PaginatedStockTransferList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockTransfer"][];
+        };
         PaginatedSupplierList: {
             /** @example 123 */
             count: number;
@@ -1498,6 +1615,19 @@ export interface components {
             warehouse?: number;
             note?: string;
             items?: components["schemas"]["SalesItemInputRequest"][];
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PatchedStockTransferWriteRequest: {
+            source?: number;
+            destination?: number;
+            note?: string;
+            items?: components["schemas"]["TransferItemInputRequest"][];
         };
         /**
          * @description Restricts every related-object field to the organization of the request.
@@ -1849,6 +1979,58 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        StockTransfer: {
+            readonly id: number;
+            readonly number: string;
+            readonly status: components["schemas"]["StockTransferStatusEnum"];
+            readonly source: number;
+            readonly source_detail: components["schemas"]["WarehouseSummary"];
+            readonly destination: number;
+            readonly destination_detail: components["schemas"]["WarehouseSummary"];
+            readonly note: string;
+            readonly items: components["schemas"]["StockTransferItem"][];
+            readonly created_by: number;
+            /** Format: email */
+            readonly created_by_email: string;
+            readonly shipped_by: number | null;
+            /** Format: date-time */
+            readonly shipped_at: string | null;
+            readonly received_by: number | null;
+            /** Format: date-time */
+            readonly received_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        StockTransferItem: {
+            readonly id: number;
+            readonly product: number;
+            readonly product_detail: components["schemas"]["ProductRef"];
+            /** Format: decimal */
+            readonly quantity: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `IN_TRANSIT` - In transit
+         *     * `RECEIVED` - Received
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        StockTransferStatusEnum: "DRAFT" | "IN_TRANSIT" | "RECEIVED" | "CANCELLED";
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        StockTransferWriteRequest: {
+            source: number;
+            destination: number;
+            note?: string;
+            items: components["schemas"]["TransferItemInputRequest"][];
+        };
         /**
          * @description Restricts every related-object field to the organization of the request.
          *
@@ -1898,6 +2080,18 @@ export interface components {
         };
         TokenRefreshRequest: {
             refresh: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        TransferItemInputRequest: {
+            product: number;
+            /** Format: decimal */
+            quantity: string;
         };
         /**
          * @description Restricts every related-object field to the organization of the request.
@@ -5313,6 +5507,424 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_list: {
+        parameters: {
+            query?: {
+                destination?: number;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                source?: number;
+                /**
+                 * @description * `DRAFT` - Draft
+                 *     * `IN_TRANSIT` - In transit
+                 *     * `RECEIVED` - Received
+                 *     * `CANCELLED` - Cancelled
+                 */
+                status?: "CANCELLED" | "DRAFT" | "IN_TRANSIT" | "RECEIVED";
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockTransferList"];
+                };
+            };
+        };
+    };
+    transfers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockTransferWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StockTransferWriteRequest"];
+                "multipart/form-data": components["schemas"]["StockTransferWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStockTransferWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStockTransferWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStockTransferWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_receive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transfers_ship_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

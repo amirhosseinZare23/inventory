@@ -1,0 +1,22 @@
+{
+  "title": "Warehouse transfers",
+  "new": "New transfer",
+  "edit": "Edit transfer",
+  "transferTitle": "Transfer",
+  "source": "Source warehouse",
+  "destination": "Destination warehouse",
+  "shippedAt": "Shipped",
+  "receivedAt": "Received",
+  "inTransitInfo": "These goods have left the source warehouse and are not counted in any warehouse until they are received.",
+  "status": {
+    "DRAFT": "Draft",
+    "IN_TRANSIT": "In transit",
+    "RECEIVED": "Received",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "ship": "Ship from source",
+    "receive": "Receive at destination",
+    "cancel": "Cancel transfer"
+  }
+}

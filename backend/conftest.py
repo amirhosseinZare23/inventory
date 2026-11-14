@@ -8,6 +8,16 @@ from apps.organizations.models import Role
 from apps.organizations.tests.factories import MembershipFactory, OrganizationFactory
 
 
+@pytest.fixture(autouse=True)
+def _clear_cache():
+    """The test cache lives in memory for the whole run; start every test empty."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
 @pytest.fixture
 def api_client():
     return APIClient()

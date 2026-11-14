@@ -24,6 +24,7 @@ from apps.accounts.services import (
 )
 from common.exceptions import BusinessError
 from common.schema import ErrorResponseSerializer
+from common.throttling import ScopedRateThrottle
 
 
 @extend_schema(
@@ -39,6 +40,8 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 class TokenPairSerializer(serializers.Serializer):
@@ -52,10 +55,16 @@ class TokenPairSerializer(serializers.Serializer):
     description="Returns a short-lived `access` token (15 minutes) and a `refresh` token "
     "(7 days). Send the access token as `Authorization: Bearer <access>`.",
     auth=[],
-    responses={200: TokenPairSerializer, 401: ErrorResponseSerializer},
+    responses={
+        200: TokenPairSerializer,
+        401: ErrorResponseSerializer,
+        429: ErrorResponseSerializer,
+    },
 )
 class TokenView(TokenObtainPairView):
-    pass
+    # Slows down password guessing: a few attempts per minute per IP address.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
 
 @extend_schema(
@@ -145,6 +154,8 @@ class PasswordChangeView(APIView):
 class PasswordResetRequestView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     @extend_schema(
         tags=["Auth"],

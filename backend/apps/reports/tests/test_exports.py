@@ -136,3 +136,22 @@ def test_unknown_report_rejected(org_client):
     response = org_client(Role.VIEWER).post(URL, {"report": "secrets"}, format="json")
 
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("report", "first_sheet", "header"),
+    [
+        ("movements", "Movements", ("SKU", "Product", "In", "Out", "Net")),
+        ("purchases", "Suppliers", ("Supplier", "Orders", "Value")),
+        ("sales", "Customers", ("Customer", "Orders", "Value")),
+    ],
+)
+def test_every_report_kind_can_be_exported(organization, stocked, report, first_sheet, header):
+    export = _export(organization, report=report, filters={"date_from": "2020-01-01"})
+
+    generate_export(export.pk)
+
+    export.refresh_from_db()
+    workbook = load_workbook(BytesIO(export.file.read()))
+    assert workbook.sheetnames[0] == first_sheet
+    assert next(workbook[first_sheet].iter_rows(values_only=True)) == header

@@ -6,10 +6,15 @@ from rest_framework.response import Response
 from apps.purchases import services
 from apps.purchases.filters import PurchaseOrderFilter
 from apps.purchases.selectors import purchase_order_list
-from apps.purchases.serializers import PurchaseOrderSerializer, PurchaseOrderWriteSerializer
+from apps.purchases.serializers import (
+    PurchaseOrderSerializer,
+    PurchaseOrderWriteSerializer,
+    PurchaseReceiveSerializer,
+)
 from apps.purchases.services import create_purchase_order, update_purchase_order
+from common.exceptions import InvalidOperationError
 from common.permissions import ANY_MEMBER, MANAGER_UP, OPERATOR_UP
-from common.schema import ErrorResponseSerializer
+from common.schema import IDEMPOTENCY_HEADER, ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
 ERRORS = {
@@ -72,6 +77,7 @@ class PurchaseOrderViewSet(
         "approve": MANAGER_UP,
         "reject": MANAGER_UP,
         "cancel": MANAGER_UP,
+        "receive": OPERATOR_UP,
     }
     filterset_class = PurchaseOrderFilter
     search_fields = ["number", "supplier__name"]
@@ -148,3 +154,45 @@ class PurchaseOrderViewSet(
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         return self._run(services.cancel_order)
+
+    @extend_schema(
+        summary="Receive goods for a purchase order",
+        description="Allowed when the order is APPROVED or PARTIALLY_RECEIVED. Increases stock "
+        "in the order's warehouse and creates PURCHASE_RECEIPT movements that reference the "
+        "receipt. Without `items`, everything outstanding is received. The order becomes "
+        "RECEIVED when every line is complete, otherwise PARTIALLY_RECEIVED. Send an "
+        "`Idempotency-Key` to make retries safe. Errors: 400 `exceeds_outstanding`, "
+        "`product_not_on_order`; 409 `invalid_state`. Roles: OWNER, ADMIN, MANAGER, OPERATOR.",
+        parameters=[IDEMPOTENCY_HEADER],
+        request=PurchaseReceiveSerializer,
+        responses={200: PurchaseOrderSerializer, 409: ErrorResponseSerializer, **ERRORS},
+        examples=[
+            OpenApiExample(
+                "Partial receive",
+                value={"items": [{"product": 10, "quantity": "40.000"}], "note": "First delivery"},
+                request_only=True,
+            ),
+            OpenApiExample("Receive everything outstanding", value={}, request_only=True),
+        ],
+    )
+    @action(detail=True, methods=["post"])
+    def receive(self, request, pk=None):
+        key = request.headers.get("Idempotency-Key", "").strip() or None
+        if key and len(key) > 64:
+            raise InvalidOperationError(
+                "The Idempotency-Key header can have at most 64 characters.",
+                code="invalid_idempotency_key",
+            )
+        order = self.get_object()
+        serializer = PurchaseReceiveSerializer(
+            data=request.data, context=self.get_serializer_context()
+        )
+        serializer.is_valid(raise_exception=True)
+        order = services.receive_order(
+            order=order,
+            user=request.user,
+            items=serializer.validated_data.get("items"),
+            note=serializer.validated_data["note"],
+            idempotency_key=key,
+        )
+        return self._respond(order)

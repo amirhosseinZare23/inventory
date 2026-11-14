@@ -116,3 +116,17 @@ class PurchaseOrderWriteSerializer(OrganizationScopedSerializerMixin, serializer
                 "A product can appear only once in an order.", code="duplicate_product"
             )
         return items
+
+
+class ReceiveItemSerializer(OrganizationScopedSerializerMixin, serializers.Serializer):
+    product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
+    quantity = serializers.DecimalField(**QUANTITY, min_value=Decimal("0.001"))
+
+
+class PurchaseReceiveSerializer(serializers.Serializer):
+    items = ReceiveItemSerializer(
+        many=True,
+        required=False,
+        help_text="Lines to receive. Leave out to receive everything still outstanding.",
+    )
+    note = serializers.CharField(required=False, allow_blank=True, default="")

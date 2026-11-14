@@ -2666,6 +2666,102 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/purchases/{id}/receive/:
+    post:
+      operationId: purchases_receive_create
+      description: 'Allowed when the order is APPROVED or PARTIALLY_RECEIVED. Increases
+        stock in the order''s warehouse and creates PURCHASE_RECEIPT movements that
+        reference the receipt. Without `items`, everything outstanding is received.
+        The order becomes RECEIVED when every line is complete, otherwise PARTIALLY_RECEIVED.
+        Send an `Idempotency-Key` to make retries safe. Errors: 400 `exceeds_outstanding`,
+        `product_not_on_order`; 409 `invalid_state`. Roles: OWNER, ADMIN, MANAGER,
+        OPERATOR.'
+      summary: Receive goods for a purchase order
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional unique string (for example a UUID), at most 64 characters.
+          Repeating a request with the same key returns the original result and changes
+          nothing.
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Purchases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseReceiveRequest'
+            examples:
+              PartialReceive:
+                value:
+                  items:
+                  - product: 10
+                    quantity: '40.000'
+                  note: First delivery
+                summary: Partial receive
+              ReceiveEverythingOutstanding:
+                value: {}
+                summary: Receive everything outstanding
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseReceiveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseReceiveRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/purchases/{id}/reject/:
     post:
       operationId: purchases_reject_create
@@ -5264,6 +5360,17 @@ components:
       - note
       - received_by
       - received_by_email
+    PurchaseReceiveRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiveItemRequest'
+          description: Lines to receive. Leave out to receive everything still outstanding.
+        note:
+          type: string
+          default: ''
     ReasonEnum:
       enum:
       - INITIAL_STOCK
@@ -5278,6 +5385,24 @@ components:
         * `DAMAGE` - Damage
         * `LOSS` - Loss
         * `OTHER` - Other
+    ReceiveItemRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        product:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+      required:
+      - product
+      - quantity
     RegisterRequest:
       type: object
       properties:

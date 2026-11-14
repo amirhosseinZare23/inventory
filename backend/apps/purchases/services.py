@@ -8,12 +8,16 @@ Stock changes only when goods are received (see `receive_order`), never when an 
 created, edited, submitted or approved.
 """
 
+from decimal import Decimal
+
 from django.db import transaction
 from django.utils import timezone
 
+from apps.inventory.models import MovementType
+from apps.inventory.services import StockChange, apply_stock_changes
 from apps.organizations.services import next_number
-from apps.purchases.models import PurchaseOrder, PurchaseOrderItem, PurchaseStatus
-from common.exceptions import InvalidStateError
+from apps.purchases.models import PurchaseOrder, PurchaseOrderItem, PurchaseReceipt, PurchaseStatus
+from common.exceptions import InvalidOperationError, InvalidStateError
 
 
 def _ensure_status(order: PurchaseOrder, allowed: set[str]) -> None:
@@ -112,3 +116,97 @@ def reject_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
 
 def cancel_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
     return _transition(order, "cancel")
+
+
+# --- Receiving -----------------------------------------------------------------------
+
+
+@transaction.atomic
+def receive_order(
+    *,
+    order: PurchaseOrder,
+    user,
+    items: list[dict] | None = None,
+    note: str = "",
+    idempotency_key: str | None = None,
+) -> PurchaseOrder:
+    """Receive goods into the order's warehouse and increase stock.
+
+    `items` is a list of {"product": Product, "quantity": Decimal}. Without items, everything
+    that is still outstanding is received. Everything happens in one transaction: if any
+    line fails, no stock changes and no receipt is stored.
+    """
+    order = _lock(order)
+    # Checked after the lock: a parallel request with the same key waits for the first one
+    # to commit and then finds its receipt here.
+    if (
+        idempotency_key
+        and PurchaseReceipt.objects.filter(
+            organization_id=order.organization_id, idempotency_key=idempotency_key
+        ).exists()
+    ):
+        return order
+    _ensure_status(order, {PurchaseStatus.APPROVED, PurchaseStatus.PARTIALLY_RECEIVED})
+
+    lines = {line.product_id: line for line in order.items.select_related("product")}
+    if items is None:
+        requested = {pid: line.outstanding_quantity for pid, line in lines.items()}
+    else:
+        requested = {}
+        for item in items:
+            product_id = item["product"].pk
+            if product_id not in lines:
+                raise InvalidOperationError(
+                    "The product is not on this order.",
+                    code="product_not_on_order",
+                    details={"product": product_id},
+                )
+            requested[product_id] = requested.get(product_id, Decimal("0")) + item["quantity"]
+    requested = {pid: qty for pid, qty in requested.items() if qty > 0}
+    if not requested:
+        raise InvalidOperationError("Nothing to receive.", code="nothing_to_receive")
+
+    for product_id, quantity in requested.items():
+        outstanding = lines[product_id].outstanding_quantity
+        if quantity > outstanding:
+            raise InvalidOperationError(
+                "The quantity is more than what is still outstanding on the order.",
+                code="exceeds_outstanding",
+                details={
+                    "product": product_id,
+                    "outstanding": str(outstanding),
+                    "requested": str(quantity),
+                },
+            )
+
+    receipt = PurchaseReceipt.objects.create(
+        organization_id=order.organization_id,
+        order=order,
+        received_by=user,
+        idempotency_key=idempotency_key,
+        note=note,
+    )
+    apply_stock_changes(
+        organization=order.organization,
+        user=user,
+        changes=[
+            StockChange(
+                product=lines[product_id].product,
+                warehouse=order.warehouse,
+                quantity=quantity,
+                movement_type=MovementType.PURCHASE_RECEIPT,
+                reference_type="purchase_receipt",
+                reference_id=receipt.pk,
+            )
+            for product_id, quantity in requested.items()
+        ],
+    )
+    for product_id, quantity in requested.items():
+        line = lines[product_id]
+        line.received_quantity += quantity
+        line.save(update_fields=["received_quantity"])
+
+    fully_received = all(line.outstanding_quantity == 0 for line in lines.values())
+    order.status = PurchaseStatus.RECEIVED if fully_received else PurchaseStatus.PARTIALLY_RECEIVED
+    order.save(update_fields=["status", "updated_at"])
+    return order

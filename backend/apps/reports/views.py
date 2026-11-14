@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from apps.reports import selectors
 from apps.reports.models import ReportExport
 from apps.reports.serializers import (
+    DashboardSerializer,
     MovementReportSerializer,
     PurchaseReportSerializer,
     ReportExportRequestSerializer,
@@ -16,7 +17,8 @@ from apps.reports.serializers import (
     ValuationReportSerializer,
 )
 from apps.reports.services import request_export
-from common.permissions import REPORT_ROLES
+from common.cache import org_key, safe_get, safe_set
+from common.permissions import ANY_MEMBER, REPORT_ROLES
 from common.schema import ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
@@ -139,3 +141,29 @@ class ReportExportDetailView(ReportView):
     def get(self, request, pk):
         export = get_object_or_404(ReportExport, pk=pk, organization=request.organization)
         return Response(ReportExportSerializer(export, context={"request": request}).data)
+
+
+DASHBOARD_TTL = 60  # seconds
+
+
+class DashboardView(ReportView):
+    role_map = {"default": ANY_MEMBER}
+
+    @extend_schema(
+        tags=["Reports"],
+        summary="Dashboard summary",
+        description="Key numbers of the organization. Cached for 60 seconds, so values can be "
+        "up to a minute old. Every member may read it.",
+        responses={
+            200: DashboardSerializer,
+            401: ErrorResponseSerializer,
+            403: ErrorResponseSerializer,
+        },
+    )
+    def get(self, request):
+        key = org_key(request.organization.pk, "dashboard")
+        data = safe_get(key)
+        if data is None:
+            data = selectors.dashboard_summary(organization=request.organization)
+            safe_set(key, data, DASHBOARD_TTL)
+        return Response(data)

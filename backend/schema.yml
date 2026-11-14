@@ -441,10 +441,8 @@ paths:
     get:
       operationId: categories_list
       description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
+        Category lists are read on almost every page and change rarely, so they are cached
+        per organization and per query string. Any write invalidates them after the commit.
       summary: List categorys
       parameters:
       - in: header
@@ -572,10 +570,8 @@ paths:
     get:
       operationId: categories_retrieve
       description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
+        Category lists are read on almost every page and change rarely, so they are cached
+        per organization and per query string. Any write invalidates them after the commit.
       summary: Get a category
       parameters:
       - in: header
@@ -3243,6 +3239,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/reports/dashboard/:
+    get:
+      operationId: reports_dashboard_retrieve
+      description: Key numbers of the organization. Cached for 60 seconds, so values
+        can be up to a minute old. Every member may read it.
+      summary: Dashboard summary
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/reports/exports/:
     post:
       operationId: reports_exports_create
@@ -5861,6 +5895,27 @@ components:
       - name
       - orders
       - value
+    Dashboard:
+      type: object
+      properties:
+        inventory_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+        low_stock_count:
+          type: integer
+        purchases_awaiting_approval:
+          type: integer
+        purchases_awaiting_receipt:
+          type: integer
+        sales_awaiting_dispatch:
+          type: integer
+      required:
+      - inventory_value
+      - low_stock_count
+      - purchases_awaiting_approval
+      - purchases_awaiting_receipt
+      - sales_awaiting_dispatch
     Detail:
       type: object
       properties:

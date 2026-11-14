@@ -221,3 +221,22 @@ def sales_report(*, organization, date_from=None, date_to=None, warehouse=None) 
         ],
         "top_products": _top_products(items, "quantity"),
     }
+
+
+def dashboard_summary(*, organization) -> dict:
+    """Key numbers for the dashboard. Slightly old values are acceptable here, so the view
+    caches the result for a short time."""
+    from apps.inventory.selectors import low_stock_products
+
+    purchases = PurchaseOrder.objects.filter(organization=organization)
+    return {
+        "inventory_value": inventory_valuation(organization=organization)["total_value"],
+        "low_stock_count": low_stock_products(organization).count(),
+        "purchases_awaiting_approval": purchases.filter(status="SUBMITTED").count(),
+        "purchases_awaiting_receipt": purchases.filter(
+            status__in=["APPROVED", "PARTIALLY_RECEIVED"]
+        ).count(),
+        "sales_awaiting_dispatch": SalesOrder.objects.filter(
+            organization=organization, status="CONFIRMED"
+        ).count(),
+    }

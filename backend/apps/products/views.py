@@ -1,11 +1,20 @@
 from django.db.models import ProtectedError
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework.response import Response
 
 from apps.products import services
 from apps.products.filters import ProductFilter
 from apps.products.models import Category, Unit
 from apps.products.selectors import product_list
 from apps.products.serializers import CategorySerializer, ProductSerializer, UnitSerializer
+from common.cache import (
+    bump_version_on_commit,
+    get_version,
+    org_key,
+    query_hash,
+    safe_get,
+    safe_set,
+)
 from common.exceptions import InUseError
 from common.permissions import MANAGER_UP, read_any_write
 from common.schema import ErrorResponseSerializer, crud_schema
@@ -17,6 +26,9 @@ from common.tenancy import OrganizationScopedViewSet, SoftDeleteMixin
 )
 @extend_schema(tags=["Categories"])
 class CategoryViewSet(SoftDeleteMixin, OrganizationScopedViewSet):
+    """Category lists are read on almost every page and change rarely, so they are cached
+    per organization and per query string. Any write invalidates them after the commit."""
+
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     role_map = read_any_write(MANAGER_UP)
@@ -24,6 +36,34 @@ class CategoryViewSet(SoftDeleteMixin, OrganizationScopedViewSet):
     search_fields = ["name"]
     ordering_fields = ["name", "created_at"]
     ordering = ["name"]
+    cache_name = "categories"
+
+    def list(self, request, *args, **kwargs):
+        organization_id = request.organization.pk
+        version = get_version(organization_id, self.cache_name)
+        key = org_key(
+            organization_id, self.cache_name, f"v{version}", query_hash(request.GET.urlencode())
+        )
+        data = safe_get(key)
+        if data is None:
+            data = super().list(request, *args, **kwargs).data
+            safe_set(key, data, 60 * 60)
+        return Response(data)
+
+    def _invalidate(self):
+        bump_version_on_commit(self.request.organization.pk, self.cache_name)
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        self._invalidate()
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        self._invalidate()
+
+    def perform_destroy(self, instance):
+        super().perform_destroy(instance)
+        self._invalidate()
 
 
 unit_schema = crud_schema("unit", UnitSerializer, write_roles="OWNER, ADMIN, MANAGER")

@@ -130,3 +130,11 @@ class ReportExportSerializer(serializers.Serializer):
             return None
         request = self.context.get("request")
         return request.build_absolute_uri(export.file.url) if request else export.file.url
+
+
+class DashboardSerializer(serializers.Serializer):
+    inventory_value = serializers.DecimalField(max_digits=24, decimal_places=2)
+    low_stock_count = serializers.IntegerField()
+    purchases_awaiting_approval = serializers.IntegerField()
+    purchases_awaiting_receipt = serializers.IntegerField()
+    sales_awaiting_dispatch = serializers.IntegerField()

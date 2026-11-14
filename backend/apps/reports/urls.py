@@ -3,6 +3,7 @@ from django.urls import path
 from apps.reports import views
 
 urlpatterns = [
+    path("reports/dashboard/", views.DashboardView.as_view(), name="report-dashboard"),
     path(
         "reports/inventory-valuation/",
         views.InventoryValuationView.as_view(),

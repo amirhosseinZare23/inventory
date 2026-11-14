@@ -1,0 +1,27 @@
+{
+  "title": "Purchase orders",
+  "new": "New purchase order",
+  "edit": "Edit purchase order",
+  "orderTitle": "Purchase order",
+  "supplier": "Supplier",
+  "warehouse": "Receiving warehouse",
+  "receipts": "Receipts",
+  "receiveTitle": "Receive goods for order {{number}}",
+  "receiveNow": "Receive now",
+  "status": {
+    "DRAFT": "Draft",
+    "SUBMITTED": "Submitted",
+    "APPROVED": "Approved",
+    "PARTIALLY_RECEIVED": "Partially received",
+    "RECEIVED": "Received",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "submit": "Submit for approval",
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel order",
+    "receive": "Receive goods"
+  }
+}

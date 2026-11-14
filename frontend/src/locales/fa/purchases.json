@@ -1,0 +1,27 @@
+{
+  "title": "سفارش‌های خرید",
+  "new": "سفارش خرید جدید",
+  "edit": "ویرایش سفارش خرید",
+  "orderTitle": "سفارش خرید",
+  "supplier": "تأمین‌کننده",
+  "warehouse": "انبار دریافت",
+  "receipts": "سوابق دریافت کالا",
+  "receiveTitle": "دریافت کالا برای سفارش {{number}}",
+  "receiveNow": "مقدار دریافتی",
+  "status": {
+    "DRAFT": "پیش‌نویس",
+    "SUBMITTED": "در انتظار تأیید",
+    "APPROVED": "تأییدشده",
+    "PARTIALLY_RECEIVED": "دریافت جزئی",
+    "RECEIVED": "دریافت‌شده",
+    "REJECTED": "ردشده",
+    "CANCELLED": "لغوشده"
+  },
+  "actions": {
+    "submit": "ارسال برای تأیید",
+    "approve": "تأیید",
+    "reject": "رد",
+    "cancel": "لغو سفارش",
+    "receive": "دریافت کالا"
+  }
+}

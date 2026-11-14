@@ -15,7 +15,8 @@
     "customers": "Customers",
     "inventory": "Inventory",
     "lowStock": "Low stock",
-    "movements": "Stock movements"
+    "movements": "Stock movements",
+    "purchases": "Purchase orders"
   },
   "home": {
     "apiStatus": "Service status",

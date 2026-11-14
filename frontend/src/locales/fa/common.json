@@ -15,7 +15,8 @@
     "customers": "مشتریان",
     "inventory": "موجودی",
     "lowStock": "کمبود موجودی",
-    "movements": "گردش کالا"
+    "movements": "گردش کالا",
+    "purchases": "سفارش‌های خرید"
   },
   "home": {
     "apiStatus": "وضعیت سرویس",

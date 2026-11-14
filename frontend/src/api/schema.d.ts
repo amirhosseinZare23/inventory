@@ -563,6 +563,148 @@ export interface paths {
         patch: operations["products_partial_update"];
         trace?: never;
     };
+    "/api/v1/purchases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List purchase orders */
+        get: operations["purchases_list"];
+        put?: never;
+        /**
+         * Create a purchase order
+         * @description Creates a DRAFT order with its items. Does not change stock. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["purchases_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a purchase order */
+        get: operations["purchases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update a draft purchase order
+         * @description Only DRAFT orders can be changed (otherwise 409 `invalid_state`). Sending `items` replaces all lines. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        patch: operations["purchases_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a purchase order
+         * @description SUBMITTED -> APPROVED. Records who approved and when. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["purchases_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a purchase order
+         * @description DRAFT, SUBMITTED or APPROVED -> CANCELLED. An order with received goods cannot be cancelled. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["purchases_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/receive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Receive goods for a purchase order
+         * @description Allowed when the order is APPROVED or PARTIALLY_RECEIVED. Increases stock in the order's warehouse and creates PURCHASE_RECEIPT movements that reference the receipt. Without `items`, everything outstanding is received. The order becomes RECEIVED when every line is complete, otherwise PARTIALLY_RECEIVED. Send an `Idempotency-Key` to make retries safe. Errors: 400 `exceeds_outstanding`, `product_not_on_order`; 409 `invalid_state`. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["purchases_receive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject a purchase order
+         * @description SUBMITTED -> REJECTED. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["purchases_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchases/{id}/submit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a purchase order for approval
+         * @description DRAFT -> SUBMITTED. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
+         */
+        post: operations["purchases_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/suppliers/": {
         parameters: {
             query?: never;
@@ -1061,6 +1203,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ProductStock"][];
         };
+        PaginatedPurchaseOrderList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PurchaseOrder"][];
+        };
         PaginatedStockMovementList: {
             /** @example 123 */
             count: number;
@@ -1202,6 +1359,19 @@ export interface components {
          *     organization, and the product would be linked across tenants. With it, such an ID
          *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
          */
+        PatchedPurchaseOrderWriteRequest: {
+            supplier?: number;
+            warehouse?: number;
+            note?: string;
+            items?: components["schemas"]["PurchaseItemInputRequest"][];
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
         PatchedSupplierRequest: {
             name?: string;
             email?: string;
@@ -1313,6 +1483,100 @@ export interface components {
             readonly is_active: boolean;
         };
         /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PurchaseItemInputRequest: {
+            product: number;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_price: string;
+        };
+        PurchaseOrder: {
+            readonly id: number;
+            readonly number: string;
+            readonly status: components["schemas"]["PurchaseOrderStatusEnum"];
+            readonly supplier: number;
+            readonly supplier_detail: components["schemas"]["SupplierSummary"];
+            /** @description Where the goods will be received. */
+            readonly warehouse: number;
+            readonly warehouse_detail: components["schemas"]["WarehouseSummary"];
+            readonly note: string;
+            readonly items: components["schemas"]["PurchaseOrderItem"][];
+            readonly receipts: components["schemas"]["PurchaseReceipt"][];
+            /** Format: decimal */
+            readonly total_amount: string;
+            readonly created_by: number;
+            /** Format: email */
+            readonly created_by_email: string;
+            readonly approved_by: number | null;
+            /** Format: date-time */
+            readonly approved_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        PurchaseOrderItem: {
+            readonly id: number;
+            readonly product: number;
+            readonly product_detail: components["schemas"]["ProductRef"];
+            /** Format: decimal */
+            readonly quantity: string;
+            /** Format: decimal */
+            readonly received_quantity: string;
+            /** Format: decimal */
+            readonly outstanding_quantity: string;
+            /**
+             * Format: decimal
+             * @description Price at the time of ordering.
+             */
+            readonly unit_price: string;
+        };
+        /**
+         * @description * `DRAFT` - Draft
+         *     * `SUBMITTED` - Submitted
+         *     * `APPROVED` - Approved
+         *     * `PARTIALLY_RECEIVED` - Partially received
+         *     * `RECEIVED` - Received
+         *     * `REJECTED` - Rejected
+         *     * `CANCELLED` - Cancelled
+         * @enum {string}
+         */
+        PurchaseOrderStatusEnum: "DRAFT" | "SUBMITTED" | "APPROVED" | "PARTIALLY_RECEIVED" | "RECEIVED" | "REJECTED" | "CANCELLED";
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        PurchaseOrderWriteRequest: {
+            supplier: number;
+            warehouse: number;
+            note?: string;
+            items: components["schemas"]["PurchaseItemInputRequest"][];
+        };
+        PurchaseReceipt: {
+            readonly id: number;
+            readonly received_by: number;
+            /** Format: email */
+            readonly received_by_email: string;
+            readonly note: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        PurchaseReceiveRequest: {
+            /** @description Lines to receive. Leave out to receive everything still outstanding. */
+            items?: components["schemas"]["ReceiveItemRequest"][];
+            /** @default  */
+            note: string;
+        };
+        /**
          * @description * `INITIAL_STOCK` - Initial stock
          *     * `COUNT_CORRECTION` - Count correction
          *     * `DAMAGE` - Damage
@@ -1321,6 +1585,18 @@ export interface components {
          * @enum {string}
          */
         ReasonEnum: "INITIAL_STOCK" | "COUNT_CORRECTION" | "DAMAGE" | "LOSS" | "OTHER";
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        ReceiveItemRequest: {
+            product: number;
+            /** Format: decimal */
+            quantity: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -1392,6 +1668,10 @@ export interface components {
             phone?: string;
             address?: string;
             is_active?: boolean;
+        };
+        SupplierSummary: {
+            readonly id: number;
+            readonly name: string;
         };
         TokenObtainPairRequest: {
             email: string;
@@ -3510,6 +3790,565 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_list: {
+        parameters: {
+            query?: {
+                created_after?: string;
+                created_before?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `DRAFT` - Draft
+                 *     * `SUBMITTED` - Submitted
+                 *     * `APPROVED` - Approved
+                 *     * `PARTIALLY_RECEIVED` - Partially received
+                 *     * `RECEIVED` - Received
+                 *     * `REJECTED` - Rejected
+                 *     * `CANCELLED` - Cancelled
+                 */
+                status?: "APPROVED" | "CANCELLED" | "DRAFT" | "PARTIALLY_RECEIVED" | "RECEIVED" | "REJECTED" | "SUBMITTED";
+                supplier?: number;
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPurchaseOrderList"];
+                };
+            };
+        };
+    };
+    purchases_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseOrderWriteRequest"];
+                "multipart/form-data": components["schemas"]["PurchaseOrderWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPurchaseOrderWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPurchaseOrderWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPurchaseOrderWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_approve_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_cancel_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_receive_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional unique string (for example a UUID), at most 64 characters. Repeating a request with the same key returns the original result and changes nothing. */
+                "Idempotency-Key"?: string;
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PurchaseReceiveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PurchaseReceiveRequest"];
+                "multipart/form-data": components["schemas"]["PurchaseReceiveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_reject_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    purchases_submit_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrder"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

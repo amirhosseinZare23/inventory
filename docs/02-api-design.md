@@ -34,7 +34,7 @@ Role shorthand used in the tables:
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/health/` | none | `{"status": "ok", "database": "ok"}` |
+| GET | `/api/health/` | none | `{"status": "ok", "database": "ok", "redis": "ok"}` |
 | GET | `/api/schema/` | none | OpenAPI schema |
 | GET | `/api/docs/` | none | Swagger UI |
 | GET | `/api/redoc/` | none | ReDoc |
@@ -110,6 +110,13 @@ Each resource supports `GET list`, `POST`, `GET detail`, `PATCH`, `PUT`, `DELETE
 | Products | `/products/` | Any | Mgr+ | `category`, `unit`, `is_active`, `min_price`, `max_price` | `name`, `sku`, `barcode` | `name`, `sku`, `selling_price`, `created_at` |
 | Suppliers | `/suppliers/` | Any | Mgr+ | `is_active` | `name`, `email`, `phone` | `name`, `created_at` |
 | Customers | `/customers/` | Any | Mgr+ | `is_active` | `name`, `email`, `phone` | `name`, `created_at` |
+
+Product import (phase 10):
+
+| Method | Path | Role | Description |
+|---|---|---|---|
+| POST | `/products/import/` | Mgr+ | Upload a CSV (multipart, field `file`, at most 2 MB). Returns 202 |
+| GET | `/products/import/{id}/` | Mgr+ | Status, counts and per-row error codes |
 
 The roadmap listed a separate `/products/search/` endpoint. It is replaced by `GET /products/?search=`, which is the standard DRF approach.
 
@@ -253,6 +260,7 @@ When stock is insufficient, `confirm` and `dispatch` return `409 insufficient_st
 | GET | `/reports/stock-movements/` | Reports | Totals in and out per product for a date range |
 | GET | `/reports/purchases/` | Reports | Totals per supplier, most purchased products |
 | GET | `/reports/sales/` | Reports | Totals per customer, most sold products |
+| GET | `/reports/dashboard/` | Any | Key numbers for the home page, cached for 60 seconds (phase 10) |
 
 Report endpoints accept `date_from`, `date_to` and `warehouse` where meaningful.
 
@@ -266,7 +274,6 @@ Report endpoints accept `date_from`, `date_to` and `warehouse` where meaningful.
 | POST | `/notifications/read-all/` | Any | Mark all as read |
 | POST | `/reports/exports/` | Reports | Start an Excel export. Returns 202 with the export record |
 | GET | `/reports/exports/{id}/` | Reports | Status and, when `DONE`, `file_url` |
-| POST | `/products/import/` | Mgr+ | CSV upload, processed in the background (optional commit) |
 
 ## 12. Error codes
 
@@ -282,5 +289,13 @@ The frontend translates these codes. Add new codes to this table and to both loc
 | `invalid_state` | 409 | Action not allowed in the current status |
 | `insufficient_stock` | 409 | |
 | `last_owner` | 409 | The organization would be left without an owner |
-| `throttled` | 429 | Too many requests (phase 11) |
+| `in_use` | 409 | A unit is used by products and cannot be deleted |
+| `invalid_token` | 400 | Password reset link invalid or expired |
+| `initial_stock_exists` | 400 | Initial stock was already registered for this product and warehouse |
+| `exceeds_outstanding` | 400 | Receiving more than is still outstanding on a purchase order |
+| `product_not_on_order` | 400 | Receiving a product that is not on the purchase order |
+| `invalid_operation` | 400 | Other business rule broken by the input (see `message`) |
+| `throttled` | 429 | Too many requests; `details.wait_seconds` says when to retry |
 | `server_error` | 500 | |
+
+Field-level codes inside `validation_error` include the DRF defaults (`required`, `invalid`, `min_value`, `does_not_exist`, `unique`, ...) and these project codes: `inactive`, `cycle`, `not_a_member`, `same_warehouse`, `duplicate_product`, `empty`, `zero`, `user_not_found`, `already_member`, `invalid_password`, `password_invalid`, `invalid_range`, `too_large`, `invalid_type`.

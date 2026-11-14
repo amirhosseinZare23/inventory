@@ -163,9 +163,46 @@ SIMPLE_JWT = {
 }
 
 # OpenAPI documentation (see docs/03-api-documentation.md)
+API_DESCRIPTION = """
+Multi-tenant inventory management: organizations, warehouses, products, stock, purchases,
+sales, transfers, reports and an audit log.
+
+## Authentication
+
+1. `POST /api/v1/auth/token/` with your email and password returns an `access` token
+   (15 minutes) and a `refresh` token (7 days).
+2. Send `Authorization: Bearer <access>` with every request. In Swagger UI click
+   **Authorize** and paste the access token.
+3. When the access token expires, `POST /api/v1/auth/token/refresh/` returns new tokens.
+
+## Selecting an organization
+
+Almost every endpoint works inside one organization. Send its ID in the header
+`X-Organization-ID`; Swagger UI shows an input for it on those endpoints. You must be an
+active member; your role (OWNER, ADMIN, MANAGER, OPERATOR, VIEWER) decides what you may do.
+Records of other organizations are answered with 404.
+
+## Errors
+
+Every error has the same shape:
+
+```json
+{"error": {"code": "insufficient_stock", "message": "...", "details": {}}}
+```
+
+`code` is stable and meant for programs; `message` is an English explanation.
+Validation errors have `code` = `validation_error` and one list of
+`{"code", "message"}` per field in `details`.
+
+## Retrying safely
+
+Stock adjustments and purchase receiving accept an `Idempotency-Key` header. Sending the same
+request again with the same key returns the first result and changes nothing.
+"""
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Inventory Management API",
-    "DESCRIPTION": "Multi-tenant inventory management backend.",
+    "DESCRIPTION": API_DESCRIPTION,
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",

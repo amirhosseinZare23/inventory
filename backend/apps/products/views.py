@@ -1,7 +1,9 @@
 from django.db.models import ProtectedError
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from apps.products.models import Category, Product, Unit
+from apps.products.filters import ProductFilter
+from apps.products.models import Category, Unit
+from apps.products.selectors import product_list
 from apps.products.serializers import CategorySerializer, ProductSerializer, UnitSerializer
 from common.exceptions import InUseError
 from common.permissions import MANAGER_UP, read_any_write
@@ -59,10 +61,10 @@ class UnitViewSet(OrganizationScopedViewSet):
 )
 @extend_schema(tags=["Products"])
 class ProductViewSet(SoftDeleteMixin, OrganizationScopedViewSet):
-    queryset = Product.objects.select_related("category", "unit")
+    queryset = product_list()
     serializer_class = ProductSerializer
     role_map = read_any_write(MANAGER_UP)
-    filterset_fields = ["category", "unit", "is_active"]
+    filterset_class = ProductFilter
     search_fields = ["name", "sku", "barcode"]
     ordering_fields = ["name", "sku", "selling_price", "created_at"]
     ordering = ["name"]

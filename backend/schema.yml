@@ -1096,6 +1096,16 @@ paths:
         name: is_active
         schema:
           type: boolean
+      - in: query
+        name: max_price
+        schema:
+          type: number
+        description: Maximum selling price
+      - in: query
+        name: min_price
+        schema:
+          type: number
+        description: Minimum selling price
       - name: ordering
         required: false
         in: query

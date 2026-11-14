@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.organizations",
     "apps.warehouses",
     "apps.products",
+    "apps.suppliers",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -161,6 +162,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Categories", "description": "Product categories (a tree)"},
         {"name": "Units", "description": "Units of measurement"},
         {"name": "Products", "description": "Products (SKUs) of the organization"},
+        {"name": "Suppliers", "description": "Suppliers the organization buys from"},
     ],
 }
 

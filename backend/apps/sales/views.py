@@ -64,7 +64,7 @@ class SalesOrderViewSet(
         "partial_update": OPERATOR_UP,
         "confirm": MANAGER_UP,
         "cancel": MANAGER_UP,
-        "dispatch": OPERATOR_UP,
+        "dispatch_goods": OPERATOR_UP,
     }
     filterset_class = SalesOrderFilter
     search_fields = ["number", "customer__name"]
@@ -120,3 +120,18 @@ class SalesOrderViewSet(
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
         return self._run(services.cancel_order)
+
+    @extend_schema(
+        summary="Dispatch a sales order",
+        description="CONFIRMED -> DISPATCHED. Decreases stock in the order's warehouse and "
+        "creates SALE_DISPATCH movements that reference the order. If any line is short, "
+        "nothing is dispatched (409 `insufficient_stock`). Dispatching twice gives 409 "
+        "`invalid_state`. Roles: OWNER, ADMIN, MANAGER, OPERATOR.",
+        request=None,
+        responses={200: SalesOrderSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    # The method must not be called `dispatch`: that name would replace APIView.dispatch(),
+    # which runs every request through authentication, permissions and the handler.
+    @action(detail=True, methods=["post"], url_path="dispatch")
+    def dispatch_goods(self, request, pk=None):
+        return self._run(services.dispatch_order)

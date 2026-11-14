@@ -10,7 +10,9 @@ but does not reserve it, so dispatch checks again under a row lock.
 from django.db import transaction
 from django.utils import timezone
 
+from apps.inventory.models import MovementType
 from apps.inventory.selectors import available_quantities
+from apps.inventory.services import StockChange, apply_stock_changes
 from apps.organizations.services import next_number
 from apps.sales.models import SalesOrder, SalesOrderItem, SalesStatus
 from common.exceptions import InsufficientStockError, InvalidStateError
@@ -124,5 +126,39 @@ def cancel_order(*, order: SalesOrder, user) -> SalesOrder:
     allowed, target = TRANSITIONS["cancel"]
     _ensure_status(order, allowed)
     order.status = target
+    order.save()
+    return order
+
+
+@transaction.atomic
+def dispatch_order(*, order: SalesOrder, user) -> SalesOrder:
+    """Send the goods: decrease stock for every line in one transaction.
+
+    The status is checked on the locked order row, so a retried or duplicated dispatch
+    request gets InvalidStateError instead of decreasing stock twice. If any line is short,
+    nothing is dispatched and the order stays CONFIRMED.
+    """
+    order = _lock(order)
+    allowed, target = TRANSITIONS["dispatch"]
+    _ensure_status(order, allowed)
+    items = list(order.items.select_related("product"))
+    apply_stock_changes(
+        organization=order.organization,
+        user=user,
+        changes=[
+            StockChange(
+                product=item.product,
+                warehouse=order.warehouse,
+                quantity=-item.quantity,
+                movement_type=MovementType.SALE_DISPATCH,
+                reference_type="sales_order",
+                reference_id=order.pk,
+            )
+            for item in items
+        ],
+    )
+    order.status = target
+    order.dispatched_by = user
+    order.dispatched_at = timezone.now()
     order.save()
     return order

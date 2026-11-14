@@ -47,6 +47,15 @@ class InsufficientStockError(BusinessError):
     message = "Not enough stock."
 
 
+class InvalidOperationError(BusinessError):
+    """A service received input that breaks a business rule (wrong organization, inactive
+    product, zero quantity...). Reported like a validation error, with a specific code."""
+
+    code = "invalid_operation"
+    message = "The operation is not valid."
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
 class LastOwnerError(BusinessError):
     code = "last_owner"
     message = "The organization must keep at least one active owner."

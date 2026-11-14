@@ -986,6 +986,459 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/inventory/:
+    get:
+      operationId: inventory_list
+      description: |-
+        Current quantity per product and warehouse. Read-only: stock changes only through
+        adjustments and business documents.
+      summary: List stock balances
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: integer
+        description: Category ID
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+        description: 'true: quantity > 0, false: quantity = 0'
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+      tags:
+      - Inventory
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedInventoryBalanceList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/inventory/{id}/:
+    get:
+      operationId: inventory_retrieve
+      description: |-
+        Current quantity per product and warehouse. Read-only: stock changes only through
+        adjustments and business documents.
+      summary: Get a stock balance
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Inventory
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryBalance'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/inventory/adjustments/:
+    post:
+      operationId: inventory_adjustments_create
+      description: 'Creates an INITIAL movement (reason `INITIAL_STOCK`, once per
+        product and warehouse) or an ADJUSTMENT movement (any other reason). A negative
+        quantity removes stock and fails with 409 `insufficient_stock` if the warehouse
+        does not have enough. Send an `Idempotency-Key` to make retries safe: a repeated
+        key returns the original movement with 200. Roles: OWNER, ADMIN, MANAGER.'
+      summary: Adjust stock manually
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional unique string (for example a UUID), at most 64 characters.
+          Repeating a request with the same key returns the original result and changes
+          nothing.
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Inventory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+            examples:
+              InitialStock:
+                value:
+                  product: 10
+                  warehouse: 1
+                  quantity: '100.000'
+                  reason: INITIAL_STOCK
+                summary: Initial stock
+              RemoveDamagedGoods:
+                value:
+                  product: 10
+                  warehouse: 1
+                  quantity: '-5.000'
+                  reason: DAMAGE
+                  note: Broken during handling
+                summary: Remove damaged goods
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/inventory/low-stock/:
+    get:
+      operationId: inventory_low_stock_list
+      description: Active products whose total quantity over all warehouses is below
+        `minimum_stock`. Products with a minimum of 0 are never listed.
+      summary: Products below minimum stock
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Inventory
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductStockList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/inventory/movements/:
+    get:
+      operationId: inventory_movements_list
+      description: The full, immutable history of stock changes, newest first.
+      summary: List stock movements
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: created_after
+        schema:
+          type: string
+          format: date
+        description: From date (inclusive)
+      - in: query
+        name: created_before
+        schema:
+          type: string
+          format: date
+        description: To date (inclusive)
+      - in: query
+        name: movement_type
+        schema:
+          type: string
+          enum:
+          - ADJUSTMENT
+          - INITIAL
+          - PURCHASE_RECEIPT
+          - SALE_DISPATCH
+          - TRANSFER_IN
+          - TRANSFER_OUT
+          - TRANSFER_RETURN
+        description: |-
+          * `INITIAL` - Initial stock
+          * `ADJUSTMENT` - Adjustment
+          * `PURCHASE_RECEIPT` - Purchase receipt
+          * `SALE_DISPATCH` - Sale dispatch
+          * `TRANSFER_OUT` - Transfer out
+          * `TRANSFER_IN` - Transfer in
+          * `TRANSFER_RETURN` - Transfer return
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: integer
+      - in: query
+        name: reference_id
+        schema:
+          type: integer
+      - in: query
+        name: reference_type
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+      tags:
+      - Inventory
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockMovementList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/inventory/summary/:
+    get:
+      operationId: inventory_summary_list
+      description: Every product with its quantity summed over all warehouses. Products
+        without stock appear with 0.
+      summary: Total stock per product
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Inventory
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductStockList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/organizations/:
     get:
       operationId: organizations_list
@@ -2923,6 +3376,34 @@ paths:
           description: ''
 components:
   schemas:
+    AdjustmentRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        product:
+          type: integer
+        warehouse:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          description: 'Signed: positive adds stock, negative removes it.'
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        note:
+          type: string
+          default: ''
+      required:
+      - product
+      - quantity
+      - reason
+      - warehouse
     Category:
       type: object
       description: |-
@@ -3109,6 +3590,43 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
+    InventoryBalance:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          readOnly: true
+        product_detail:
+          allOf:
+          - $ref: '#/components/schemas/ProductRef'
+          readOnly: true
+        warehouse:
+          type: integer
+          readOnly: true
+        warehouse_detail:
+          allOf:
+          - $ref: '#/components/schemas/WarehouseSummary'
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - product
+      - product_detail
+      - quantity
+      - updated_at
+      - warehouse
+      - warehouse_detail
     LogoutRequest:
       type: object
       properties:
@@ -3205,6 +3723,24 @@ components:
       - email
       - full_name
       - id
+    MovementTypeEnum:
+      enum:
+      - INITIAL
+      - ADJUSTMENT
+      - PURCHASE_RECEIPT
+      - SALE_DISPATCH
+      - TRANSFER_OUT
+      - TRANSFER_IN
+      - TRANSFER_RETURN
+      type: string
+      description: |-
+        * `INITIAL` - Initial stock
+        * `ADJUSTMENT` - Adjustment
+        * `PURCHASE_RECEIPT` - Purchase receipt
+        * `SALE_DISPATCH` - Sale dispatch
+        * `TRANSFER_OUT` - Transfer out
+        * `TRANSFER_IN` - Transfer in
+        * `TRANSFER_RETURN` - Transfer return
     MyMembership:
       type: object
       properties:
@@ -3328,6 +3864,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Customer'
+    PaginatedInventoryBalanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryBalance'
     PaginatedMemberList:
       type: object
       required:
@@ -3397,6 +3956,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Product'
+    PaginatedProductStockList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductStock'
+    PaginatedStockMovementList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
     PaginatedSupplierList:
       type: object
       required:
@@ -3761,6 +4366,28 @@ components:
       - unit
       - unit_detail
       - updated_at
+    ProductRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+          description: Stock keeping unit, unique per organization.
+        name:
+          type: string
+          readOnly: true
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitSummary'
+          readOnly: true
+      required:
+      - id
+      - name
+      - sku
+      - unit
     ProductRequest:
       type: object
       description: |-
@@ -3807,6 +4434,58 @@ components:
       - name
       - sku
       - unit
+    ProductStock:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+          description: Stock keeping unit, unique per organization.
+        name:
+          type: string
+          readOnly: true
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitSummary'
+          readOnly: true
+        minimum_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        total_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_active
+      - minimum_stock
+      - name
+      - sku
+      - total_quantity
+      - unit
+    ReasonEnum:
+      enum:
+      - INITIAL_STOCK
+      - COUNT_CORRECTION
+      - DAMAGE
+      - LOSS
+      - OTHER
+      type: string
+      description: |-
+        * `INITIAL_STOCK` - Initial stock
+        * `COUNT_CORRECTION` - Count correction
+        * `DAMAGE` - Damage
+        * `LOSS` - Loss
+        * `OTHER` - Other
     RegisterRequest:
       type: object
       properties:
@@ -3838,6 +4517,82 @@ components:
         * `MANAGER` - Manager
         * `OPERATOR` - Operator
         * `VIEWER` - Viewer
+    StockMovement:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          readOnly: true
+        product_detail:
+          allOf:
+          - $ref: '#/components/schemas/ProductRef'
+          readOnly: true
+        warehouse:
+          type: integer
+          readOnly: true
+        warehouse_detail:
+          allOf:
+          - $ref: '#/components/schemas/WarehouseSummary'
+          readOnly: true
+        movement_type:
+          allOf:
+          - $ref: '#/components/schemas/MovementTypeEnum'
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+          description: 'Signed: positive increases stock, negative decreases it.'
+        balance_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        reference_type:
+          type: string
+          readOnly: true
+        reference_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_by:
+          type: integer
+          readOnly: true
+        created_by_email:
+          type: string
+          format: email
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - balance_after
+      - created_at
+      - created_by
+      - created_by_email
+      - id
+      - movement_type
+      - note
+      - product
+      - product_detail
+      - quantity
+      - reason
+      - reference_id
+      - reference_type
+      - warehouse
+      - warehouse_detail
     Supplier:
       type: object
       description: |-
@@ -4099,6 +4854,22 @@ components:
       required:
       - code
       - name
+    WarehouseSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
   securitySchemes:
     cookieAuth:
       type: apiKey
@@ -4131,3 +4902,5 @@ tags:
   description: Suppliers the organization buys from
 - name: Customers
   description: Customers the organization sells to
+- name: Inventory
+  description: Stock balances, movements and adjustments

@@ -288,6 +288,128 @@ export interface paths {
         patch: operations["customers_partial_update"];
         trace?: never;
     };
+    "/api/v1/inventory/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stock balances
+         * @description Current quantity per product and warehouse. Read-only: stock changes only through
+         *     adjustments and business documents.
+         */
+        get: operations["inventory_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a stock balance
+         * @description Current quantity per product and warehouse. Read-only: stock changes only through
+         *     adjustments and business documents.
+         */
+        get: operations["inventory_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Adjust stock manually
+         * @description Creates an INITIAL movement (reason `INITIAL_STOCK`, once per product and warehouse) or an ADJUSTMENT movement (any other reason). A negative quantity removes stock and fails with 409 `insufficient_stock` if the warehouse does not have enough. Send an `Idempotency-Key` to make retries safe: a repeated key returns the original movement with 200. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["inventory_adjustments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/low-stock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Products below minimum stock
+         * @description Active products whose total quantity over all warehouses is below `minimum_stock`. Products with a minimum of 0 are never listed.
+         */
+        get: operations["inventory_low_stock_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List stock movements
+         * @description The full, immutable history of stock changes, newest first.
+         */
+        get: operations["inventory_movements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Total stock per product
+         * @description Every product with its quantity summed over all warehouses. Products without stock appear with 0.
+         */
+        get: operations["inventory_summary_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -647,6 +769,25 @@ export interface components {
          *     organization, and the product would be linked across tenants. With it, such an ID
          *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
          */
+        AdjustmentRequest: {
+            product: number;
+            warehouse: number;
+            /**
+             * Format: decimal
+             * @description Signed: positive adds stock, negative removes it.
+             */
+            quantity: string;
+            reason: components["schemas"]["ReasonEnum"];
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
         Category: {
             readonly id: number;
             name: string;
@@ -733,6 +874,17 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "error";
+        InventoryBalance: {
+            readonly id: number;
+            readonly product: number;
+            readonly product_detail: components["schemas"]["ProductRef"];
+            readonly warehouse: number;
+            readonly warehouse_detail: components["schemas"]["WarehouseSummary"];
+            /** Format: decimal */
+            readonly quantity: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         LogoutRequest: {
             refresh: string;
         };
@@ -769,6 +921,17 @@ export interface components {
             readonly email: string;
             readonly full_name: string;
         };
+        /**
+         * @description * `INITIAL` - Initial stock
+         *     * `ADJUSTMENT` - Adjustment
+         *     * `PURCHASE_RECEIPT` - Purchase receipt
+         *     * `SALE_DISPATCH` - Sale dispatch
+         *     * `TRANSFER_OUT` - Transfer out
+         *     * `TRANSFER_IN` - Transfer in
+         *     * `TRANSFER_RETURN` - Transfer return
+         * @enum {string}
+         */
+        MovementTypeEnum: "INITIAL" | "ADJUSTMENT" | "PURCHASE_RECEIPT" | "SALE_DISPATCH" | "TRANSFER_OUT" | "TRANSFER_IN" | "TRANSFER_RETURN";
         MyMembership: {
             readonly organization: components["schemas"]["OrganizationSummary"];
             readonly role: components["schemas"]["RoleEnum"];
@@ -823,6 +986,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Customer"][];
         };
+        PaginatedInventoryBalanceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["InventoryBalance"][];
+        };
         PaginatedMemberList: {
             /** @example 123 */
             count: number;
@@ -867,6 +1045,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Product"][];
+        };
+        PaginatedProductStockList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ProductStock"][];
+        };
+        PaginatedStockMovementList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockMovement"][];
         };
         PaginatedSupplierList: {
             /** @example 123 */
@@ -1062,6 +1270,13 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        ProductRef: {
+            readonly id: number;
+            /** @description Stock keeping unit, unique per organization. */
+            readonly sku: string;
+            readonly name: string;
+            readonly unit: components["schemas"]["UnitSummary"];
+        };
         /**
          * @description Restricts every related-object field to the organization of the request.
          *
@@ -1085,6 +1300,27 @@ export interface components {
             minimum_stock?: string;
             is_active?: boolean;
         };
+        ProductStock: {
+            readonly id: number;
+            /** @description Stock keeping unit, unique per organization. */
+            readonly sku: string;
+            readonly name: string;
+            readonly unit: components["schemas"]["UnitSummary"];
+            /** Format: decimal */
+            readonly minimum_stock: string;
+            /** Format: decimal */
+            readonly total_quantity: string;
+            readonly is_active: boolean;
+        };
+        /**
+         * @description * `INITIAL_STOCK` - Initial stock
+         *     * `COUNT_CORRECTION` - Count correction
+         *     * `DAMAGE` - Damage
+         *     * `LOSS` - Loss
+         *     * `OTHER` - Other
+         * @enum {string}
+         */
+        ReasonEnum: "INITIAL_STOCK" | "COUNT_CORRECTION" | "DAMAGE" | "LOSS" | "OTHER";
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -1100,6 +1336,30 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "OWNER" | "ADMIN" | "MANAGER" | "OPERATOR" | "VIEWER";
+        StockMovement: {
+            readonly id: number;
+            readonly product: number;
+            readonly product_detail: components["schemas"]["ProductRef"];
+            readonly warehouse: number;
+            readonly warehouse_detail: components["schemas"]["WarehouseSummary"];
+            readonly movement_type: components["schemas"]["MovementTypeEnum"];
+            /**
+             * Format: decimal
+             * @description Signed: positive increases stock, negative decreases it.
+             */
+            readonly quantity: string;
+            /** Format: decimal */
+            readonly balance_after: string;
+            readonly reason: components["schemas"]["ReasonEnum"];
+            readonly note: string;
+            readonly reference_type: string;
+            readonly reference_id: number | null;
+            readonly created_by: number;
+            /** Format: email */
+            readonly created_by_email: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description Restricts every related-object field to the organization of the request.
          *
@@ -1217,6 +1477,11 @@ export interface components {
             address?: string;
             manager?: number | null;
             is_active?: boolean;
+        };
+        WarehouseSummary: {
+            readonly id: number;
+            readonly code: string;
+            readonly name: string;
         };
     };
     responses: never;
@@ -2153,6 +2418,328 @@ export interface operations {
                 };
             };
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list: {
+        parameters: {
+            query?: {
+                /** @description Category ID */
+                category?: number;
+                /** @description true: quantity > 0, false: quantity = 0 */
+                in_stock?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: number;
+                /** @description A search term. */
+                search?: string;
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInventoryBalanceList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryBalance"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_adjustments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional unique string (for example a UUID), at most 64 characters. Repeating a request with the same key returns the original result and changes nothing. */
+                "Idempotency-Key"?: string;
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AdjustmentRequest"];
+                "multipart/form-data": components["schemas"]["AdjustmentRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_low_stock_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductStockList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_movements_list: {
+        parameters: {
+            query?: {
+                /** @description From date (inclusive) */
+                created_after?: string;
+                /** @description To date (inclusive) */
+                created_before?: string;
+                /**
+                 * @description * `INITIAL` - Initial stock
+                 *     * `ADJUSTMENT` - Adjustment
+                 *     * `PURCHASE_RECEIPT` - Purchase receipt
+                 *     * `SALE_DISPATCH` - Sale dispatch
+                 *     * `TRANSFER_OUT` - Transfer out
+                 *     * `TRANSFER_IN` - Transfer in
+                 *     * `TRANSFER_RETURN` - Transfer return
+                 */
+                movement_type?: "ADJUSTMENT" | "INITIAL" | "PURCHASE_RECEIPT" | "SALE_DISPATCH" | "TRANSFER_IN" | "TRANSFER_OUT" | "TRANSFER_RETURN";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: number;
+                reference_id?: number;
+                reference_type?: string;
+                /** @description A search term. */
+                search?: string;
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockMovementList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_summary_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductStockList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -7,10 +7,15 @@ export type NavItem = {
   label: string;
   /** Roles that see the item. Missing means every member. */
   roles?: readonly Role[];
+  /** A live counter shown next to the label. */
+  badge?: "lowStock";
 };
 
 export const navItems: NavItem[] = [
   { to: "/", label: "common:nav.dashboard" },
+  { to: "/inventory", label: "common:nav.inventory" },
+  { to: "/inventory/low-stock", label: "common:nav.lowStock", badge: "lowStock" },
+  { to: "/inventory/movements", label: "common:nav.movements" },
   { to: "/products", label: "common:nav.products" },
   { to: "/categories", label: "common:nav.categories" },
   { to: "/units", label: "common:nav.units" },

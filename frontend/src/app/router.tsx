@@ -7,6 +7,8 @@ import { ProfilePage } from "@/features/auth/ProfilePage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
+import { InventoryPage, LowStockPage } from "@/features/inventory/InventoryPage";
+import { MovementsPage } from "@/features/inventory/MovementsPage";
 import { CreateOrganizationPage } from "@/features/organizations/CreateOrganizationPage";
 import { MembersPage } from "@/features/organizations/MembersPage";
 import { OrganizationProvider } from "@/features/organizations/OrganizationProvider";
@@ -45,6 +47,9 @@ export const router = createBrowserRouter([
           { path: "/", element: <HomePage /> },
           { path: "/members", element: <MembersPage /> },
           { path: "/warehouses", element: <WarehousesPage /> },
+          { path: "/inventory", element: <InventoryPage /> },
+          { path: "/inventory/low-stock", element: <LowStockPage /> },
+          { path: "/inventory/movements", element: <MovementsPage /> },
           { path: "/products", element: <ProductsPage /> },
           { path: "/categories", element: <CategoriesPage /> },
           { path: "/units", element: <UnitsPage /> },

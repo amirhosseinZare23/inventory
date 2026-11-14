@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
 import { Button } from "@/components/form";
 import { type CurrentUser, useAuth } from "@/features/auth/AuthProvider";
+import { LowStockCount } from "@/features/inventory/InventoryPage";
 import { hasRole, useRole } from "@/features/organizations/OrganizationProvider";
 import { OrganizationSwitcher } from "@/features/organizations/OrganizationSwitcher";
 
@@ -27,14 +28,17 @@ export function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === "/"}
+              end={item.to === "/" || item.to === "/inventory"}
               className={({ isActive }) =>
                 `rounded px-3 py-2 text-sm ${
                   isActive ? "bg-blue-50 font-semibold text-blue-700" : "hover:bg-gray-100"
                 }`
               }
             >
-              {t(item.label)}
+              <span className="flex items-center gap-2">
+                {t(item.label)}
+                {item.badge === "lowStock" && <LowStockCount />}
+              </span>
             </NavLink>
           ))}
         </nav>

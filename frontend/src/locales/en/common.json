@@ -12,7 +12,10 @@
     "categories": "Categories",
     "units": "Units",
     "suppliers": "Suppliers",
-    "customers": "Customers"
+    "customers": "Customers",
+    "inventory": "Inventory",
+    "lowStock": "Low stock",
+    "movements": "Stock movements"
   },
   "home": {
     "apiStatus": "Service status",

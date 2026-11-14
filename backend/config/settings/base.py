@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.customers",
     "apps.inventory",
     "apps.purchases",
+    "apps.sales",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -169,6 +170,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Customers", "description": "Customers the organization sells to"},
         {"name": "Inventory", "description": "Stock balances, movements and adjustments"},
         {"name": "Purchases", "description": "Purchase orders and receiving goods"},
+        {"name": "Sales", "description": "Sales orders and dispatching goods"},
     ],
 }
 

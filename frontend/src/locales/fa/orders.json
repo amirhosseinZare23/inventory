@@ -13,5 +13,8 @@
   "ordered": "سفارش‌داده‌شده",
   "received": "دریافت‌شده",
   "outstanding": "باقی‌مانده",
-  "allStatuses": "همه وضعیت‌ها"
+  "allStatuses": "همه وضعیت‌ها",
+  "available": "موجود",
+  "requested": "درخواستی",
+  "availableHint": "موجودی در این انبار: {{value}}"
 }

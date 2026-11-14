@@ -1,0 +1,20 @@
+{
+  "title": "Sales orders",
+  "new": "New sales order",
+  "edit": "Edit sales order",
+  "orderTitle": "Sales order",
+  "customer": "Customer",
+  "warehouse": "Dispatch warehouse",
+  "dispatchedAt": "Dispatched",
+  "status": {
+    "DRAFT": "Draft",
+    "CONFIRMED": "Confirmed",
+    "DISPATCHED": "Dispatched",
+    "CANCELLED": "Cancelled"
+  },
+  "actions": {
+    "confirm": "Confirm order",
+    "dispatch": "Dispatch goods",
+    "cancel": "Cancel order"
+  }
+}

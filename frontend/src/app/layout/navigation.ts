@@ -15,6 +15,7 @@ export const navItems: NavItem[] = [
   { to: "/", label: "common:nav.dashboard" },
   { to: "/inventory", label: "common:nav.inventory" },
   { to: "/purchases", label: "common:nav.purchases" },
+  { to: "/sales", label: "common:nav.sales" },
   { to: "/inventory/low-stock", label: "common:nav.lowStock", badge: "lowStock" },
   { to: "/inventory/movements", label: "common:nav.movements" },
   { to: "/products", label: "common:nav.products" },

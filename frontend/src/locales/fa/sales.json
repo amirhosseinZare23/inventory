@@ -1,0 +1,20 @@
+{
+  "title": "سفارش‌های فروش",
+  "new": "سفارش فروش جدید",
+  "edit": "ویرایش سفارش فروش",
+  "orderTitle": "سفارش فروش",
+  "customer": "مشتری",
+  "warehouse": "انبار ارسال",
+  "dispatchedAt": "زمان ارسال",
+  "status": {
+    "DRAFT": "پیش‌نویس",
+    "CONFIRMED": "تأییدشده",
+    "DISPATCHED": "ارسال‌شده",
+    "CANCELLED": "لغوشده"
+  },
+  "actions": {
+    "confirm": "تأیید سفارش",
+    "dispatch": "ارسال کالا",
+    "cancel": "لغو سفارش"
+  }
+}

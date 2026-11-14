@@ -25,6 +25,179 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/v1/audit-logs/:
+    get:
+      operationId: audit_logs_list
+      description: 'Who did what, newest first. Roles: OWNER, ADMIN.'
+      summary: List audit log entries
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: action
+        schema:
+          type: string
+          enum:
+          - MEMBER_ADDED
+          - MEMBER_CHANGED
+          - MEMBER_REMOVED
+          - PRODUCT_CREATED
+          - PRODUCT_DEACTIVATED
+          - PRODUCT_UPDATED
+          - PURCHASE_APPROVED
+          - PURCHASE_CANCELLED
+          - PURCHASE_RECEIVED
+          - PURCHASE_REJECTED
+          - PURCHASE_SUBMITTED
+          - SALE_CANCELLED
+          - SALE_CONFIRMED
+          - SALE_DISPATCHED
+          - STOCK_ADJUSTMENT
+          - TRANSFER_CANCELLED
+          - TRANSFER_RECEIVED
+          - TRANSFER_SHIPPED
+        description: |-
+          * `MEMBER_ADDED` - MEMBER_ADDED
+          * `MEMBER_CHANGED` - MEMBER_CHANGED
+          * `MEMBER_REMOVED` - MEMBER_REMOVED
+          * `PRODUCT_CREATED` - PRODUCT_CREATED
+          * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
+          * `PRODUCT_UPDATED` - PRODUCT_UPDATED
+          * `PURCHASE_APPROVED` - PURCHASE_APPROVED
+          * `PURCHASE_CANCELLED` - PURCHASE_CANCELLED
+          * `PURCHASE_RECEIVED` - PURCHASE_RECEIVED
+          * `PURCHASE_REJECTED` - PURCHASE_REJECTED
+          * `PURCHASE_SUBMITTED` - PURCHASE_SUBMITTED
+          * `SALE_CANCELLED` - SALE_CANCELLED
+          * `SALE_CONFIRMED` - SALE_CONFIRMED
+          * `SALE_DISPATCHED` - SALE_DISPATCHED
+          * `STOCK_ADJUSTMENT` - STOCK_ADJUSTMENT
+          * `TRANSFER_CANCELLED` - TRANSFER_CANCELLED
+          * `TRANSFER_RECEIVED` - TRANSFER_RECEIVED
+          * `TRANSFER_SHIPPED` - TRANSFER_SHIPPED
+      - in: query
+        name: actor
+        schema:
+          type: integer
+      - in: query
+        name: created_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_before
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: resource_id
+        schema:
+          type: integer
+      - in: query
+        name: resource_type
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - Audit
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/audit-logs/{id}/:
+    get:
+      operationId: audit_logs_retrieve
+      summary: Get an audit log entry
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Audit
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/auth/logout/:
     post:
       operationId: auth_logout_create
@@ -4942,6 +5115,48 @@ components:
       - quantity
       - reason
       - warehouse
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor:
+          type: integer
+          readOnly: true
+          nullable: true
+        actor_email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        action:
+          type: string
+          readOnly: true
+        resource_type:
+          type: string
+          readOnly: true
+        resource_id:
+          type: integer
+          readOnly: true
+        changes:
+          readOnly: true
+        metadata:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor
+      - actor_email
+      - changes
+      - created_at
+      - id
+      - metadata
+      - resource_id
+      - resource_type
     Category:
       type: object
       description: |-
@@ -5368,6 +5583,29 @@ components:
       - id
       - name
       - slug
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
     PaginatedCategoryList:
       type: object
       required:
@@ -7197,3 +7435,5 @@ tags:
   description: Sales orders and dispatching goods
 - name: Transfers
   description: Stock transfers between warehouses
+- name: Audit
+  description: Activity log of the organization

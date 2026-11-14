@@ -1,12 +1,18 @@
-from drf_spectacular.utils import OpenApiExample, extend_schema
-from rest_framework import generics, status
+from drf_spectacular.utils import OpenApiExample, extend_schema, extend_schema_view
+from rest_framework import generics, mixins, status, viewsets
 from rest_framework.response import Response
 
+from apps.inventory.filters import BalanceFilter, MovementFilter
 from apps.inventory.models import StockMovement
-from apps.inventory.serializers import AdjustmentSerializer, StockMovementSerializer
+from apps.inventory.selectors import balance_list, movement_list
+from apps.inventory.serializers import (
+    AdjustmentSerializer,
+    InventoryBalanceSerializer,
+    StockMovementSerializer,
+)
 from apps.inventory.services import adjust_stock
 from common.exceptions import InvalidOperationError
-from common.permissions import MANAGER_UP
+from common.permissions import ANY_MEMBER, MANAGER_UP
 from common.schema import IDEMPOTENCY_HEADER, ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
@@ -76,3 +82,46 @@ class AdjustmentView(OrganizationScopedMixin, generics.GenericAPIView):
             StockMovementSerializer(movement).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+READ_ERRORS = {401: ErrorResponseSerializer, 403: ErrorResponseSerializer}
+
+
+@extend_schema_view(
+    list=extend_schema(
+        summary="List stock balances", responses={200: InventoryBalanceSerializer, **READ_ERRORS}
+    ),
+    retrieve=extend_schema(
+        summary="Get a stock balance",
+        responses={200: InventoryBalanceSerializer, 404: ErrorResponseSerializer, **READ_ERRORS},
+    ),
+)
+@extend_schema(tags=["Inventory"])
+class InventoryBalanceViewSet(OrganizationScopedMixin, viewsets.ReadOnlyModelViewSet):
+    """Current quantity per product and warehouse. Read-only: stock changes only through
+    adjustments and business documents."""
+
+    queryset = balance_list()
+    serializer_class = InventoryBalanceSerializer
+    role_map = {"default": ANY_MEMBER}
+    filterset_class = BalanceFilter
+    search_fields = ["product__name", "product__sku"]
+    ordering_fields = ["quantity", "product__name", "warehouse__name"]
+    lookup_value_regex = r"\d+"
+
+
+@extend_schema_view(
+    list=extend_schema(
+        summary="List stock movements",
+        description="The full, immutable history of stock changes, newest first.",
+        responses={200: StockMovementSerializer, **READ_ERRORS},
+    ),
+)
+@extend_schema(tags=["Inventory"])
+class StockMovementViewSet(OrganizationScopedMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
+    queryset = movement_list()
+    serializer_class = StockMovementSerializer
+    role_map = {"default": ANY_MEMBER}
+    filterset_class = MovementFilter
+    search_fields = ["product__name", "product__sku", "note"]
+    ordering_fields = ["created_at"]

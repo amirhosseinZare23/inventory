@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from apps.inventory.models import AdjustmentReason, StockMovement
+from apps.inventory.models import AdjustmentReason, InventoryBalance, StockMovement
 from apps.products.models import Product
 from apps.products.serializers import UnitSummarySerializer
 from apps.warehouses.models import Warehouse
@@ -71,3 +71,21 @@ class AdjustmentSerializer(OrganizationScopedSerializerMixin, serializers.Serial
         if not warehouse.is_active:
             raise serializers.ValidationError("The warehouse is inactive.", code="inactive")
         return warehouse
+
+
+class InventoryBalanceSerializer(serializers.ModelSerializer):
+    product_detail = ProductRefSerializer(source="product", read_only=True)
+    warehouse_detail = WarehouseSummarySerializer(source="warehouse", read_only=True)
+
+    class Meta:
+        model = InventoryBalance
+        fields = [
+            "id",
+            "product",
+            "product_detail",
+            "warehouse",
+            "warehouse_detail",
+            "quantity",
+            "updated_at",
+        ]
+        read_only_fields = fields

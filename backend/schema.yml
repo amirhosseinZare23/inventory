@@ -1885,11 +1885,6 @@ paths:
   /api/v1/products/:
     get:
       operationId: products_list
-      description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
       summary: List products
       parameters:
       - in: header
@@ -2026,11 +2021,6 @@ paths:
   /api/v1/products/{id}/:
     get:
       operationId: products_retrieve
-      description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
       summary: Get a product
       parameters:
       - in: header

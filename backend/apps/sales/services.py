@@ -10,6 +10,8 @@ but does not reserve it, so dispatch checks again under a row lock.
 from django.db import transaction
 from django.utils import timezone
 
+from apps.audit import actions as audit_actions
+from apps.audit.services import record
 from apps.inventory.models import MovementType
 from apps.inventory.selectors import available_quantities
 from apps.inventory.services import StockChange, apply_stock_changes
@@ -117,6 +119,7 @@ def confirm_order(*, order: SalesOrder, user) -> SalesOrder:
     order.confirmed_by = user
     order.confirmed_at = timezone.now()
     order.save()
+    _audit(order, user, audit_actions.SALE_CONFIRMED, before=SalesStatus.DRAFT)
     return order
 
 
@@ -125,8 +128,10 @@ def cancel_order(*, order: SalesOrder, user) -> SalesOrder:
     order = _lock(order)
     allowed, target = TRANSITIONS["cancel"]
     _ensure_status(order, allowed)
+    before = order.status
     order.status = target
     order.save()
+    _audit(order, user, audit_actions.SALE_CANCELLED, before=before)
     return order
 
 
@@ -161,4 +166,16 @@ def dispatch_order(*, order: SalesOrder, user) -> SalesOrder:
     order.dispatched_by = user
     order.dispatched_at = timezone.now()
     order.save()
+    _audit(order, user, audit_actions.SALE_DISPATCHED, before=SalesStatus.CONFIRMED)
     return order
+
+
+def _audit(order: SalesOrder, user, action: str, before: str) -> None:
+    record(
+        organization=order.organization,
+        actor=user,
+        action=action,
+        resource=order,
+        changes={"before": {"status": before}, "after": {"status": order.status}},
+        metadata={"number": order.number},
+    )

@@ -11,6 +11,8 @@ history is never edited.
 from django.db import transaction
 from django.utils import timezone
 
+from apps.audit import actions as audit_actions
+from apps.audit.services import record
 from apps.inventory.models import MovementType
 from apps.inventory.services import StockChange, apply_stock_changes
 from apps.organizations.services import next_number
@@ -98,6 +100,7 @@ def ship_transfer(*, transfer: StockTransfer, user) -> StockTransfer:
     transfer.shipped_by = user
     transfer.shipped_at = timezone.now()
     transfer.save()
+    _audit(transfer, user, audit_actions.TRANSFER_SHIPPED, before=TransferStatus.DRAFT)
     return transfer
 
 
@@ -118,6 +121,7 @@ def receive_transfer(*, transfer: StockTransfer, user) -> StockTransfer:
     transfer.received_by = user
     transfer.received_at = timezone.now()
     transfer.save()
+    _audit(transfer, user, audit_actions.TRANSFER_RECEIVED, before=TransferStatus.IN_TRANSIT)
     return transfer
 
 
@@ -137,3 +141,14 @@ def cancel_transfer(*, transfer: StockTransfer, user) -> StockTransfer:
     transfer.status = TransferStatus.CANCELLED
     transfer.save()
     return transfer
+
+
+def _audit(transfer: StockTransfer, user, action: str, before: str) -> None:
+    record(
+        organization=transfer.organization,
+        actor=user,
+        action=action,
+        resource=transfer,
+        changes={"before": {"status": before}, "after": {"status": transfer.status}},
+        metadata={"number": transfer.number},
+    )

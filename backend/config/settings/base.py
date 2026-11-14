@@ -154,6 +154,7 @@ SPECTACULAR_SETTINGS = {
         {"name": "Auth", "description": "Registration, tokens and passwords"},
         {"name": "Users", "description": "Current user profile"},
         {"name": "Organizations", "description": "Organizations (tenants) of the current user"},
+        {"name": "Organization members", "description": "Members and their roles"},
     ],
 }
 

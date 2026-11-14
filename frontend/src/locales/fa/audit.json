@@ -1,0 +1,32 @@
+{
+  "title": "سوابق فعالیت",
+  "date": "زمان",
+  "action": "عملیات",
+  "resource": "مورد",
+  "actor": "کاربر",
+  "allActions": "همه عملیات‌ها",
+  "details": "جزئیات فعالیت",
+  "before": "قبل",
+  "after": "بعد",
+  "metadata": "اطلاعات تکمیلی",
+  "actions": {
+    "MEMBER_ADDED": "افزودن عضو",
+    "MEMBER_CHANGED": "تغییر عضو",
+    "MEMBER_REMOVED": "حذف عضو",
+    "PRODUCT_CREATED": "ایجاد کالا",
+    "PRODUCT_UPDATED": "ویرایش کالا",
+    "PRODUCT_DEACTIVATED": "غیرفعال کردن کالا",
+    "STOCK_ADJUSTMENT": "تعدیل موجودی",
+    "PURCHASE_SUBMITTED": "ارسال سفارش خرید برای تأیید",
+    "PURCHASE_APPROVED": "تأیید سفارش خرید",
+    "PURCHASE_REJECTED": "رد سفارش خرید",
+    "PURCHASE_CANCELLED": "لغو سفارش خرید",
+    "PURCHASE_RECEIVED": "دریافت کالای خرید",
+    "SALE_CONFIRMED": "تأیید سفارش فروش",
+    "SALE_DISPATCHED": "ارسال کالای فروش",
+    "SALE_CANCELLED": "لغو سفارش فروش",
+    "TRANSFER_SHIPPED": "ارسال انتقال",
+    "TRANSFER_RECEIVED": "دریافت انتقال",
+    "TRANSFER_CANCELLED": "لغو انتقال"
+  }
+}

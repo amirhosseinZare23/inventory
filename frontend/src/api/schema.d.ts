@@ -24,6 +24,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit-logs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List audit log entries
+         * @description Who did what, newest first. Roles: OWNER, ADMIN.
+         */
+        get: operations["audit_logs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-logs/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get an audit log entry */
+        get: operations["audit_logs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/logout/": {
         parameters: {
             query?: never;
@@ -508,13 +545,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List products
-         * @description DELETE deactivates the record instead of removing it.
-         *
-         *     Business records (products, warehouses, suppliers, customers) are referenced by
-         *     historical documents, so they are kept and marked `is_active = False`.
-         */
+        /** List products */
         get: operations["products_list"];
         put?: never;
         /**
@@ -535,13 +566,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get a product
-         * @description DELETE deactivates the record instead of removing it.
-         *
-         *     Business records (products, warehouses, suppliers, customers) are referenced by
-         *     historical documents, so they are kept and marked `is_active = False`.
-         */
+        /** Get a product */
         get: operations["products_retrieve"];
         /**
          * Replace a product
@@ -699,6 +724,86 @@ export interface paths {
          * @description DRAFT -> SUBMITTED. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
          */
         post: operations["purchases_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/inventory-valuation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory valuation
+         * @description Stock value per product and per warehouse, and the total. Value = quantity x the product's current purchase price. Roles: OWNER, ADMIN, MANAGER, VIEWER.
+         */
+        get: operations["reports_inventory_valuation_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/purchases/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Purchase report
+         * @description Received value and number of orders per supplier, and the 10 most purchased products, counting only goods received in the date range. Roles: OWNER, ADMIN, MANAGER, VIEWER.
+         */
+        get: operations["reports_purchases_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/sales/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales report
+         * @description Dispatched value and number of orders per customer, and the 10 most sold products, counting only orders dispatched in the date range. Roles: OWNER, ADMIN, MANAGER, VIEWER.
+         */
+        get: operations["reports_sales_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/stock-movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stock movement report
+         * @description Quantity in, out and net per product for a date range. Roles: OWNER, ADMIN, MANAGER, VIEWER.
+         */
+        get: operations["reports_stock_movements_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1127,6 +1232,19 @@ export interface components {
             /** @default  */
             note: string;
         };
+        AuditLog: {
+            readonly id: number;
+            readonly actor: number | null;
+            /** Format: email */
+            readonly actor_email: string | null;
+            readonly action: string;
+            readonly resource_type: string;
+            readonly resource_id: number;
+            readonly changes: unknown;
+            readonly metadata: unknown;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         /**
          * @description Restricts every related-object field to the organization of the request.
          *
@@ -1196,6 +1314,13 @@ export interface components {
         CustomerSummary: {
             readonly id: number;
             readonly name: string;
+        };
+        CustomerTotal: {
+            customer: number;
+            name: string;
+            orders: number;
+            /** Format: decimal */
+            value: string;
         };
         Detail: {
             detail: string;
@@ -1271,6 +1396,24 @@ export interface components {
             readonly email: string;
             readonly full_name: string;
         };
+        MovementReport: {
+            /** Format: date */
+            date_from: string | null;
+            /** Format: date */
+            date_to: string | null;
+            items: components["schemas"]["MovementReportItem"][];
+        };
+        MovementReportItem: {
+            product: number;
+            sku: string;
+            name: string;
+            /** Format: decimal */
+            total_in: string;
+            /** Format: decimal */
+            total_out: string;
+            /** Format: decimal */
+            net: string;
+        };
         /**
          * @description * `INITIAL` - Initial stock
          *     * `ADJUSTMENT` - Adjustment
@@ -1305,6 +1448,21 @@ export interface components {
             readonly id: number;
             readonly name: string;
             readonly slug: string;
+        };
+        PaginatedAuditLogList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AuditLog"][];
         };
         PaginatedCategoryList: {
             /** @example 123 */
@@ -1840,6 +1998,14 @@ export interface components {
             /** @default  */
             note: string;
         };
+        PurchaseReport: {
+            /** Format: date */
+            date_from: string | null;
+            /** Format: date */
+            date_to: string | null;
+            suppliers: components["schemas"]["SupplierTotal"][];
+            top_products: components["schemas"]["TopProduct"][];
+        };
         /**
          * @description * `INITIAL_STOCK` - Initial stock
          *     * `COUNT_CORRECTION` - Count correction
@@ -1955,6 +2121,14 @@ export interface components {
             note?: string;
             items: components["schemas"]["SalesItemInputRequest"][];
         };
+        SalesReport: {
+            /** Format: date */
+            date_from: string | null;
+            /** Format: date */
+            date_to: string | null;
+            customers: components["schemas"]["CustomerTotal"][];
+            top_products: components["schemas"]["TopProduct"][];
+        };
         StockMovement: {
             readonly id: number;
             readonly product: number;
@@ -2068,6 +2242,13 @@ export interface components {
             readonly id: number;
             readonly name: string;
         };
+        SupplierTotal: {
+            supplier: number;
+            name: string;
+            orders: number;
+            /** Format: decimal */
+            value: string;
+        };
         TokenObtainPairRequest: {
             email: string;
             password: string;
@@ -2080,6 +2261,13 @@ export interface components {
         };
         TokenRefreshRequest: {
             refresh: string;
+        };
+        TopProduct: {
+            product: number;
+            sku: string;
+            name: string;
+            /** Format: decimal */
+            quantity: string;
         };
         /**
          * @description Restricts every related-object field to the organization of the request.
@@ -2131,6 +2319,30 @@ export interface components {
             readonly email: string;
             readonly full_name: string;
             readonly preferred_language: components["schemas"]["PreferredLanguageEnum"];
+        };
+        ValuationItem: {
+            product: number;
+            sku: string;
+            name: string;
+            /** Format: decimal */
+            quantity: string;
+            /** Format: decimal */
+            unit_cost: string;
+            /** Format: decimal */
+            value: string;
+        };
+        ValuationReport: {
+            items: components["schemas"]["ValuationItem"][];
+            warehouses: components["schemas"]["ValuationWarehouse"][];
+            /** Format: decimal */
+            total_value: string;
+        };
+        ValuationWarehouse: {
+            warehouse: number;
+            code: string;
+            name: string;
+            /** Format: decimal */
+            value: string;
         };
         /**
          * @description Restricts every related-object field to the organization of the request.
@@ -2202,6 +2414,127 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    audit_logs_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `MEMBER_ADDED` - MEMBER_ADDED
+                 *     * `MEMBER_CHANGED` - MEMBER_CHANGED
+                 *     * `MEMBER_REMOVED` - MEMBER_REMOVED
+                 *     * `PRODUCT_CREATED` - PRODUCT_CREATED
+                 *     * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
+                 *     * `PRODUCT_UPDATED` - PRODUCT_UPDATED
+                 *     * `PURCHASE_APPROVED` - PURCHASE_APPROVED
+                 *     * `PURCHASE_CANCELLED` - PURCHASE_CANCELLED
+                 *     * `PURCHASE_RECEIVED` - PURCHASE_RECEIVED
+                 *     * `PURCHASE_REJECTED` - PURCHASE_REJECTED
+                 *     * `PURCHASE_SUBMITTED` - PURCHASE_SUBMITTED
+                 *     * `SALE_CANCELLED` - SALE_CANCELLED
+                 *     * `SALE_CONFIRMED` - SALE_CONFIRMED
+                 *     * `SALE_DISPATCHED` - SALE_DISPATCHED
+                 *     * `STOCK_ADJUSTMENT` - STOCK_ADJUSTMENT
+                 *     * `TRANSFER_CANCELLED` - TRANSFER_CANCELLED
+                 *     * `TRANSFER_RECEIVED` - TRANSFER_RECEIVED
+                 *     * `TRANSFER_SHIPPED` - TRANSFER_SHIPPED
+                 */
+                action?: "MEMBER_ADDED" | "MEMBER_CHANGED" | "MEMBER_REMOVED" | "PRODUCT_CREATED" | "PRODUCT_DEACTIVATED" | "PRODUCT_UPDATED" | "PURCHASE_APPROVED" | "PURCHASE_CANCELLED" | "PURCHASE_RECEIVED" | "PURCHASE_REJECTED" | "PURCHASE_SUBMITTED" | "SALE_CANCELLED" | "SALE_CONFIRMED" | "SALE_DISPATCHED" | "STOCK_ADJUSTMENT" | "TRANSFER_CANCELLED" | "TRANSFER_RECEIVED" | "TRANSFER_SHIPPED";
+                actor?: number;
+                created_after?: string;
+                created_before?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                resource_id?: number;
+                resource_type?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAuditLogList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    audit_logs_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLog"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -4756,6 +5089,214 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_inventory_valuation_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Limit to one warehouse */
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValuationReport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_purchases_retrieve: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD, inclusive */
+                date_from?: string;
+                /** @description YYYY-MM-DD, inclusive */
+                date_to?: string;
+                /** @description Limit to one warehouse */
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_sales_retrieve: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD, inclusive */
+                date_from?: string;
+                /** @description YYYY-MM-DD, inclusive */
+                date_to?: string;
+                /** @description Limit to one warehouse */
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SalesReport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_stock_movements_retrieve: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD, inclusive */
+                date_from?: string;
+                /** @description YYYY-MM-DD, inclusive */
+                date_to?: string;
+                /** @description Limit to one warehouse */
+                warehouse?: number;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementReport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

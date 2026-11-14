@@ -25,5 +25,7 @@ export const navItems: NavItem[] = [
   { to: "/warehouses", label: "common:nav.warehouses" },
   { to: "/suppliers", label: "common:nav.suppliers" },
   { to: "/customers", label: "common:nav.customers" },
+  { to: "/reports", label: "common:nav.reports", roles: ROLE_SETS.REPORT_ROLES },
+  { to: "/audit", label: "common:nav.audit", roles: ROLE_SETS.ADMIN_UP },
   { to: "/members", label: "organizations:members", roles: ROLE_SETS.ADMIN_UP },
 ];

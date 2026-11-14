@@ -31,7 +31,8 @@
     "zero": "The quantity cannot be zero.",
     "empty": "Add at least one line.",
     "duplicate_product": "A product can appear only once in an order.",
-    "same_warehouse": "The destination must be different from the source."
+    "same_warehouse": "The destination must be different from the source.",
+    "invalid_range": "The end date must not be before the start date."
   },
   "in_use": "This item is used by other records and cannot be deleted.",
   "insufficientStockDetail": "Not enough stock. Available: {{available}} — requested: {{requested}}",

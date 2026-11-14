@@ -1,0 +1,17 @@
+{
+  "organization": "Organization",
+  "organizations": "Organizations",
+  "create": "Create a new organization",
+  "createTitle": "Create organization",
+  "name": "Organization name",
+  "noOrganizationYet": "You are not a member of any organization yet. Create one to start; you will be its owner.",
+  "role": "Role",
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "OPERATOR": "Operator",
+    "VIEWER": "Viewer"
+  },
+  "noPermission": "You do not have access to this section."
+}

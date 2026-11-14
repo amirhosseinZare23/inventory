@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import { getOrganizationId } from "./organization";
 import type { components } from "./schema";
 import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "./tokens";
 
@@ -23,6 +24,8 @@ export function setSessionExpiredHandler(handler: () => void) {
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
+  const organizationId = getOrganizationId();
+  if (organizationId) config.headers["X-Organization-ID"] = String(organizationId);
   return config;
 });
 

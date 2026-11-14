@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { api } from "@/api/client";
 import { Button } from "@/components/form";
 import { type CurrentUser, useAuth } from "@/features/auth/AuthProvider";
+import { OrganizationSwitcher } from "@/features/organizations/OrganizationSwitcher";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { navItems } from "./navigation";
@@ -36,6 +37,9 @@ export function AppLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-end gap-4 border-b border-gray-200 bg-white px-6 py-3">
+          <div className="me-auto">
+            <OrganizationSwitcher />
+          </div>
           <LanguageSwitcher
             onChange={(language) => {
               // Remember the choice in the profile so it follows the user to other devices.

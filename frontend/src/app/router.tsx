@@ -7,6 +7,9 @@ import { ProfilePage } from "@/features/auth/ProfilePage";
 import { RegisterPage } from "@/features/auth/RegisterPage";
 import { RequireAuth } from "@/features/auth/RequireAuth";
 import { ResetPasswordPage } from "@/features/auth/ResetPasswordPage";
+import { CreateOrganizationPage } from "@/features/organizations/CreateOrganizationPage";
+import { OrganizationProvider } from "@/features/organizations/OrganizationProvider";
+import { RequireOrganization } from "@/features/organizations/RequireOrganization";
 
 import { HomePage } from "./HomePage";
 import { AppLayout } from "./layout/AppLayout";
@@ -19,13 +22,21 @@ export const router = createBrowserRouter([
   {
     element: (
       <RequireAuth>
-        <AppLayout />
+        <OrganizationProvider>
+          <AppLayout />
+        </OrganizationProvider>
       </RequireAuth>
     ),
     children: [
-      { path: "/", element: <HomePage /> },
+      // Pages that work without an organization.
+      { path: "/organizations/new", element: <CreateOrganizationPage /> },
       { path: "/profile", element: <ProfilePage /> },
       { path: "/profile/password", element: <ChangePasswordPage /> },
+      // Everything else needs a selected organization.
+      {
+        element: <RequireOrganization />,
+        children: [{ path: "/", element: <HomePage /> }],
+      },
     ],
   },
 ]);

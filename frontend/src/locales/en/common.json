@@ -17,7 +17,8 @@
     "lowStock": "Low stock",
     "movements": "Stock movements",
     "purchases": "Purchase orders",
-    "sales": "Sales orders"
+    "sales": "Sales orders",
+    "transfers": "Transfers"
   },
   "home": {
     "apiStatus": "Service status",

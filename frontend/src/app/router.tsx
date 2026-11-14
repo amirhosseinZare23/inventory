@@ -16,6 +16,8 @@ import { RequireOrganization } from "@/features/organizations/RequireOrganizatio
 import { PartyPage } from "@/features/parties/PartyPage";
 import { PurchaseDetailPage } from "@/features/purchases/PurchaseDetailPage";
 import { PurchasesPage } from "@/features/purchases/PurchasesPage";
+import { SalesDetailPage } from "@/features/sales/SalesDetailPage";
+import { SalesPage } from "@/features/sales/SalesPage";
 import { CategoriesPage } from "@/features/products/CategoriesPage";
 import { ProductsPage } from "@/features/products/ProductsPage";
 import { UnitsPage } from "@/features/products/UnitsPage";
@@ -52,6 +54,8 @@ export const router = createBrowserRouter([
           { path: "/inventory", element: <InventoryPage /> },
           { path: "/purchases", element: <PurchasesPage /> },
           { path: "/purchases/:id", element: <PurchaseDetailPage /> },
+          { path: "/sales", element: <SalesPage /> },
+          { path: "/sales/:id", element: <SalesDetailPage /> },
           { path: "/inventory/low-stock", element: <LowStockPage /> },
           { path: "/inventory/movements", element: <MovementsPage /> },
           { path: "/products", element: <ProductsPage /> },

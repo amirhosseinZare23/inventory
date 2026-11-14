@@ -13,5 +13,8 @@
   "ordered": "Ordered",
   "received": "Received",
   "outstanding": "Outstanding",
-  "allStatuses": "All statuses"
+  "allStatuses": "All statuses",
+  "available": "Available",
+  "requested": "Requested",
+  "availableHint": "In stock in this warehouse: {{value}}"
 }

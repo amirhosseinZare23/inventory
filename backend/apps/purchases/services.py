@@ -9,6 +9,7 @@ created, edited, submitted or approved.
 """
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.organizations.services import next_number
 from apps.purchases.models import PurchaseOrder, PurchaseOrderItem, PurchaseStatus
@@ -70,3 +71,44 @@ def update_purchase_order(*, order: PurchaseOrder, items: list[dict] | None = No
         order.items.all().delete()
         _create_items(order, items)
     return order
+
+
+# Which statuses each action may start from, and the status it moves to.
+TRANSITIONS = {
+    "submit": ({PurchaseStatus.DRAFT}, PurchaseStatus.SUBMITTED),
+    "approve": ({PurchaseStatus.SUBMITTED}, PurchaseStatus.APPROVED),
+    "reject": ({PurchaseStatus.SUBMITTED}, PurchaseStatus.REJECTED),
+    # Once anything was received the order cannot be cancelled: PARTIALLY_RECEIVED is not here.
+    "cancel": (
+        {PurchaseStatus.DRAFT, PurchaseStatus.SUBMITTED, PurchaseStatus.APPROVED},
+        PurchaseStatus.CANCELLED,
+    ),
+}
+
+
+@transaction.atomic
+def _transition(order: PurchaseOrder, action: str, **extra_fields) -> PurchaseOrder:
+    allowed, target = TRANSITIONS[action]
+    order = _lock(order)  # checked on the locked row: two parallel approvals cannot both pass
+    _ensure_status(order, allowed)
+    order.status = target
+    for name, value in extra_fields.items():
+        setattr(order, name, value)
+    order.save()
+    return order
+
+
+def submit_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
+    return _transition(order, "submit")
+
+
+def approve_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
+    return _transition(order, "approve", approved_by=user, approved_at=timezone.now())
+
+
+def reject_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
+    return _transition(order, "reject")
+
+
+def cancel_order(*, order: PurchaseOrder, user) -> PurchaseOrder:
+    return _transition(order, "cancel")

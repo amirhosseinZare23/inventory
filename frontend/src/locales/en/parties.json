@@ -1,0 +1,19 @@
+{
+  "name": "Name",
+  "email": "Email",
+  "phone": "Phone",
+  "address": "Address",
+  "deactivateHelp": "It is not deleted and its history is kept; it just cannot be used in new orders.",
+  "suppliers": {
+    "title": "Suppliers",
+    "new": "New supplier",
+    "edit": "Edit supplier",
+    "deactivateTitle": "Deactivate this supplier?"
+  },
+  "customers": {
+    "title": "Customers",
+    "new": "New customer",
+    "edit": "Edit customer",
+    "deactivateTitle": "Deactivate this customer?"
+  }
+}

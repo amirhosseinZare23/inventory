@@ -11,6 +11,11 @@ import { CreateOrganizationPage } from "@/features/organizations/CreateOrganizat
 import { MembersPage } from "@/features/organizations/MembersPage";
 import { OrganizationProvider } from "@/features/organizations/OrganizationProvider";
 import { RequireOrganization } from "@/features/organizations/RequireOrganization";
+import { PartyPage } from "@/features/parties/PartyPage";
+import { CategoriesPage } from "@/features/products/CategoriesPage";
+import { ProductsPage } from "@/features/products/ProductsPage";
+import { UnitsPage } from "@/features/products/UnitsPage";
+import { WarehousesPage } from "@/features/warehouses/WarehousesPage";
 
 import { HomePage } from "./HomePage";
 import { AppLayout } from "./layout/AppLayout";
@@ -39,6 +44,12 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <HomePage /> },
           { path: "/members", element: <MembersPage /> },
+          { path: "/warehouses", element: <WarehousesPage /> },
+          { path: "/products", element: <ProductsPage /> },
+          { path: "/categories", element: <CategoriesPage /> },
+          { path: "/units", element: <UnitsPage /> },
+          { path: "/suppliers", element: <PartyPage kind="suppliers" /> },
+          { path: "/customers", element: <PartyPage kind="customers" /> },
         ],
       },
     ],

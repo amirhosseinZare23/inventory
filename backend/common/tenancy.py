@@ -63,3 +63,16 @@ class OrganizationScopedMixin:
 
 class OrganizationScopedViewSet(OrganizationScopedMixin, viewsets.ModelViewSet):
     pass
+
+
+class SoftDeleteMixin:
+    """DELETE deactivates the record instead of removing it.
+
+    Business records (products, warehouses, suppliers, customers) are referenced by
+    historical documents, so they are kept and marked `is_active = False`.
+    """
+
+    def perform_destroy(self, instance):
+        if instance.is_active:
+            instance.is_active = False
+            instance.save(update_fields=["is_active", "updated_at"])

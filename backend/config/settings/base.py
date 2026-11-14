@@ -37,6 +37,10 @@ INSTALLED_APPS = [
     "common",
     "apps.accounts",
     "apps.organizations",
+    "apps.warehouses",
+    "apps.products",
+    "apps.suppliers",
+    "apps.customers",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -155,6 +159,12 @@ SPECTACULAR_SETTINGS = {
         {"name": "Users", "description": "Current user profile"},
         {"name": "Organizations", "description": "Organizations (tenants) of the current user"},
         {"name": "Organization members", "description": "Members and their roles"},
+        {"name": "Warehouses", "description": "Warehouses of the organization"},
+        {"name": "Categories", "description": "Product categories (a tree)"},
+        {"name": "Units", "description": "Units of measurement"},
+        {"name": "Products", "description": "Products (SKUs) of the organization"},
+        {"name": "Suppliers", "description": "Suppliers the organization buys from"},
+        {"name": "Customers", "description": "Customers the organization sells to"},
     ],
 }
 

@@ -6,7 +6,13 @@
     "en": "English"
   },
   "nav": {
-    "dashboard": "داشبورد"
+    "dashboard": "داشبورد",
+    "warehouses": "انبارها",
+    "products": "کالاها",
+    "categories": "دسته‌بندی‌ها",
+    "units": "واحدها",
+    "suppliers": "تأمین‌کنندگان",
+    "customers": "مشتریان"
   },
   "home": {
     "apiStatus": "وضعیت سرویس",
@@ -24,12 +30,22 @@
     "create": "ایجاد",
     "close": "بستن",
     "confirm": "تأیید",
-    "back": "بازگشت"
+    "back": "بازگشت",
+    "deactivate": "غیرفعال کردن",
+    "activate": "فعال کردن"
   },
   "status": {
     "active": "فعال",
     "inactive": "غیرفعال",
     "loading": "در حال بارگذاری...",
     "empty": "موردی یافت نشد"
+  },
+  "table": {
+    "total": "مجموع: {{value}}",
+    "previous": "قبلی",
+    "next": "بعدی"
+  },
+  "filters": {
+    "all": "همه"
   }
 }

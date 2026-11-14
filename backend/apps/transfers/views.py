@@ -1,12 +1,14 @@
 from drf_spectacular.utils import OpenApiExample, extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from apps.transfers import services
 from apps.transfers.filters import TransferFilter
 from apps.transfers.selectors import transfer_list
 from apps.transfers.serializers import StockTransferSerializer, StockTransferWriteSerializer
 from apps.transfers.services import create_transfer, update_transfer
-from common.permissions import ANY_MEMBER, OPERATOR_UP
+from common.permissions import ANY_MEMBER, MANAGER_UP, OPERATOR_UP
 from common.schema import ErrorResponseSerializer
 from common.tenancy import OrganizationScopedMixin
 
@@ -57,7 +59,14 @@ class StockTransferViewSet(
     queryset = transfer_list()
     serializer_class = StockTransferSerializer
     http_method_names = ["get", "post", "patch", "head", "options"]
-    role_map = {"default": ANY_MEMBER, "create": OPERATOR_UP, "partial_update": OPERATOR_UP}
+    role_map = {
+        "default": ANY_MEMBER,
+        "create": OPERATOR_UP,
+        "partial_update": OPERATOR_UP,
+        "ship": OPERATOR_UP,
+        "receive": OPERATOR_UP,
+        "cancel": MANAGER_UP,
+    }
     filterset_class = TransferFilter
     search_fields = ["number"]
     ordering_fields = ["created_at", "number"]
@@ -87,3 +96,43 @@ class StockTransferViewSet(
         serializer.is_valid(raise_exception=True)
         transfer = update_transfer(transfer=transfer, **serializer.validated_data)
         return self._respond(transfer)
+
+    def _run(self, service):
+        transfer = service(transfer=self.get_object(), user=self.request.user)
+        return self._respond(transfer)
+
+    @extend_schema(
+        summary="Ship a stock transfer",
+        description="DRAFT -> IN_TRANSIT. Removes the goods from the source warehouse "
+        "(TRANSFER_OUT movements). 409 `insufficient_stock` if the source does not have "
+        "enough; nothing changes then. Roles: OWNER, ADMIN, MANAGER, OPERATOR.",
+        request=None,
+        responses={200: StockTransferSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    @action(detail=True, methods=["post"])
+    def ship(self, request, pk=None):
+        return self._run(services.ship_transfer)
+
+    @extend_schema(
+        summary="Receive a stock transfer",
+        description="IN_TRANSIT -> RECEIVED. Adds the goods to the destination warehouse "
+        "(TRANSFER_IN movements). A transfer cannot be received twice (409 `invalid_state`). "
+        "Roles: OWNER, ADMIN, MANAGER, OPERATOR.",
+        request=None,
+        responses={200: StockTransferSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    @action(detail=True, methods=["post"])
+    def receive(self, request, pk=None):
+        return self._run(services.receive_transfer)
+
+    @extend_schema(
+        summary="Cancel a stock transfer",
+        description="DRAFT or IN_TRANSIT -> CANCELLED. From IN_TRANSIT the goods return to the "
+        "source warehouse (TRANSFER_RETURN movements). A received transfer cannot be "
+        "cancelled. Roles: OWNER, ADMIN, MANAGER.",
+        request=None,
+        responses={200: StockTransferSerializer, 409: ErrorResponseSerializer, **ERRORS},
+    )
+    @action(detail=True, methods=["post"])
+    def cancel(self, request, pk=None):
+        return self._run(services.cancel_transfer)

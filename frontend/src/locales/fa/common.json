@@ -12,7 +12,10 @@
     "categories": "دسته‌بندی‌ها",
     "units": "واحدها",
     "suppliers": "تأمین‌کنندگان",
-    "customers": "مشتریان"
+    "customers": "مشتریان",
+    "inventory": "موجودی",
+    "lowStock": "کمبود موجودی",
+    "movements": "گردش کالا"
   },
   "home": {
     "apiStatus": "وضعیت سرویس",

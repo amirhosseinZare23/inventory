@@ -2258,6 +2258,290 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/purchases/:
+    get:
+      operationId: purchases_list
+      summary: List purchase orders
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: query
+        name: created_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_before
+        schema:
+          type: string
+          format: date
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - APPROVED
+          - CANCELLED
+          - DRAFT
+          - PARTIALLY_RECEIVED
+          - RECEIVED
+          - REJECTED
+          - SUBMITTED
+        description: |-
+          * `DRAFT` - Draft
+          * `SUBMITTED` - Submitted
+          * `APPROVED` - Approved
+          * `PARTIALLY_RECEIVED` - Partially received
+          * `RECEIVED` - Received
+          * `REJECTED` - Rejected
+          * `CANCELLED` - Cancelled
+      - in: query
+        name: supplier
+        schema:
+          type: integer
+      - in: query
+        name: warehouse
+        schema:
+          type: integer
+      tags:
+      - Purchases
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPurchaseOrderList'
+          description: ''
+    post:
+      operationId: purchases_create
+      description: 'Creates a DRAFT order with its items. Does not change stock. Roles:
+        OWNER, ADMIN, MANAGER, OPERATOR.'
+      summary: Create a purchase order
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Purchases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderWriteRequest'
+            examples:
+              Order100Bearings:
+                value:
+                  supplier: 5
+                  warehouse: 1
+                  note: ''
+                  items:
+                  - product: 10
+                    quantity: '100.000'
+                    unit_price: '12.50'
+                summary: Order 100 bearings
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseOrderWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/purchases/{id}/:
+    get:
+      operationId: purchases_retrieve
+      summary: Get a purchase order
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Purchases
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: purchases_partial_update
+      description: 'Only DRAFT orders can be changed (otherwise 409 `invalid_state`).
+        Sending `items` replaces all lines. Roles: OWNER, ADMIN, MANAGER, OPERATOR.'
+      summary: Update a draft purchase order
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Purchases
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPurchaseOrderWriteRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOrder'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/suppliers/:
     get:
       operationId: suppliers_list
@@ -3979,6 +4263,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductStock'
+    PaginatedPurchaseOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrder'
     PaginatedStockMovementList:
       type: object
       required:
@@ -4222,6 +4529,25 @@ components:
           pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
         is_active:
           type: boolean
+    PatchedPurchaseOrderWriteRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        supplier:
+          type: integer
+        warehouse:
+          type: integer
+        note:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseItemInputRequest'
     PatchedSupplierRequest:
       type: object
       description: |-
@@ -4472,6 +4798,226 @@ components:
       - sku
       - total_quantity
       - unit
+    PurchaseItemInputRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        product:
+          type: integer
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - product
+      - quantity
+      - unit_price
+    PurchaseOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PurchaseOrderStatusEnum'
+          readOnly: true
+        supplier:
+          type: integer
+          readOnly: true
+        supplier_detail:
+          allOf:
+          - $ref: '#/components/schemas/SupplierSummary'
+          readOnly: true
+        warehouse:
+          type: integer
+          readOnly: true
+          description: Where the goods will be received.
+        warehouse_detail:
+          allOf:
+          - $ref: '#/components/schemas/WarehouseSummary'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOrderItem'
+          readOnly: true
+        receipts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseReceipt'
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+        created_by_email:
+          type: string
+          format: email
+          readOnly: true
+        approved_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - approved_at
+      - approved_by
+      - created_at
+      - created_by
+      - created_by_email
+      - id
+      - items
+      - note
+      - number
+      - receipts
+      - status
+      - supplier
+      - supplier_detail
+      - total_amount
+      - updated_at
+      - warehouse
+      - warehouse_detail
+    PurchaseOrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          readOnly: true
+        product_detail:
+          allOf:
+          - $ref: '#/components/schemas/ProductRef'
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        received_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        outstanding_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Price at the time of ordering.
+      required:
+      - id
+      - outstanding_quantity
+      - product
+      - product_detail
+      - quantity
+      - received_quantity
+      - unit_price
+    PurchaseOrderStatusEnum:
+      enum:
+      - DRAFT
+      - SUBMITTED
+      - APPROVED
+      - PARTIALLY_RECEIVED
+      - RECEIVED
+      - REJECTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `SUBMITTED` - Submitted
+        * `APPROVED` - Approved
+        * `PARTIALLY_RECEIVED` - Partially received
+        * `RECEIVED` - Received
+        * `REJECTED` - Rejected
+        * `CANCELLED` - Cancelled
+    PurchaseOrderWriteRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        supplier:
+          type: integer
+        warehouse:
+          type: integer
+        note:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseItemInputRequest'
+      required:
+      - items
+      - supplier
+      - warehouse
+    PurchaseReceipt:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        received_by:
+          type: integer
+          readOnly: true
+        received_by_email:
+          type: string
+          format: email
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - note
+      - received_by
+      - received_by_email
     ReasonEnum:
       enum:
       - INITIAL_STOCK
@@ -4663,6 +5209,18 @@ components:
         is_active:
           type: boolean
       required:
+      - name
+    SupplierSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+      required:
+      - id
       - name
     TokenObtainPairRequest:
       type: object
@@ -4904,3 +5462,5 @@ tags:
   description: Customers the organization sells to
 - name: Inventory
   description: Stock balances, movements and adjustments
+- name: Purchases
+  description: Purchase orders and receiving goods

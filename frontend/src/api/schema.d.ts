@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Check service health
-         * @description Returns `ok` when the API and its database are reachable. Returns 503 when a dependency is down.
+         * @description Returns `ok` when the API, the database and Redis are reachable. Returns 503 when the database is down; Redis problems are reported but do not make the API unhealthy, because only background work and caching depend on it.
          */
         get: operations["api_health_retrieve"];
         put?: never;
@@ -210,10 +210,8 @@ export interface paths {
         };
         /**
          * List categorys
-         * @description DELETE deactivates the record instead of removing it.
-         *
-         *     Business records (products, warehouses, suppliers, customers) are referenced by
-         *     historical documents, so they are kept and marked `is_active = False`.
+         * @description Category lists are read on almost every page and change rarely, so they are cached
+         *     per organization and per query string. Any write invalidates them after the commit.
          */
         get: operations["categories_list"];
         put?: never;
@@ -237,10 +235,8 @@ export interface paths {
         };
         /**
          * Get a category
-         * @description DELETE deactivates the record instead of removing it.
-         *
-         *     Business records (products, warehouses, suppliers, customers) are referenced by
-         *     historical documents, so they are kept and marked `is_active = False`.
+         * @description Category lists are read on almost every page and change rarely, so they are cached
+         *     per organization and per query string. Any write invalidates them after the commit.
          */
         get: operations["categories_retrieve"];
         /**
@@ -447,6 +443,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my notifications
+         * @description Only the current user's notifications in the selected organization.
+         */
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a notification as read */
+        post: operations["notifications_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all my notifications as read */
+        post: operations["notifications_read_all_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count my unread notifications */
+        get: operations["notifications_unread_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations/": {
         parameters: {
             query?: never;
@@ -588,6 +655,43 @@ export interface paths {
         patch: operations["products_partial_update"];
         trace?: never;
     };
+    "/api/v1/products/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import products from CSV
+         * @description Uploads a CSV file and returns 202. A background worker validates every row like the product API; invalid rows are reported with their row number and error codes and do not stop the import. Roles: OWNER, ADMIN, MANAGER.
+         */
+        post: operations["products_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/import/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a product import */
+        get: operations["products_import_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchases/": {
         parameters: {
             query?: never;
@@ -724,6 +828,66 @@ export interface paths {
          * @description DRAFT -> SUBMITTED. Roles: OWNER, ADMIN, MANAGER, OPERATOR.
          */
         post: operations["purchases_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard summary
+         * @description Key numbers of the organization. Cached for 60 seconds, so values can be up to a minute old. Every member may read it.
+         */
+        get: operations["reports_dashboard_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start an Excel export
+         * @description Stores the request and returns 202 immediately. A background worker builds the file and sends an EXPORT_READY notification. Poll the export until `status` is DONE, then download `file_url`. Roles: OWNER, ADMIN, MANAGER, VIEWER.
+         */
+        post: operations["reports_exports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/exports/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an export
+         * @description Base for reports: organization scoping, report roles and query validation.
+         */
+        get: operations["reports_exports_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1322,6 +1486,14 @@ export interface components {
             /** Format: decimal */
             value: string;
         };
+        Dashboard: {
+            /** Format: decimal */
+            inventory_value: string;
+            low_stock_count: number;
+            purchases_awaiting_approval: number;
+            purchases_awaiting_receipt: number;
+            sales_awaiting_dispatch: number;
+        };
         Detail: {
             detail: string;
         };
@@ -1342,6 +1514,7 @@ export interface components {
         Health: {
             status: components["schemas"]["HealthStatusEnum"];
             database: components["schemas"]["HealthStatusEnum"];
+            redis: components["schemas"]["HealthStatusEnum"];
         };
         /**
          * @description * `ok` - ok
@@ -1428,6 +1601,15 @@ export interface components {
         MyMembership: {
             readonly organization: components["schemas"]["OrganizationSummary"];
             readonly role: components["schemas"]["RoleEnum"];
+        };
+        Notification: {
+            readonly id: number;
+            readonly type: components["schemas"]["TypeEnum"];
+            readonly params: unknown;
+            /** Format: date-time */
+            readonly read_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
         };
         Organization: {
             readonly id: number;
@@ -1523,6 +1705,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Member"][];
+        };
+        PaginatedNotificationList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Notification"][];
         };
         PaginatedOrganizationList: {
             /** @example 123 */
@@ -1862,6 +2059,38 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        ProductImport: {
+            readonly id: number;
+            readonly status: components["schemas"]["ProductImportStatusEnum"];
+            readonly total_rows: number;
+            readonly created_count: number;
+            readonly errors: components["schemas"]["ProductImportRowError"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly finished_at: string | null;
+        };
+        ProductImportRowError: {
+            row: number;
+            errors: {
+                [key: string]: string[];
+            };
+        };
+        /**
+         * @description * `PENDING` - Pending
+         *     * `RUNNING` - Running
+         *     * `DONE` - Done
+         *     * `FAILED` - Failed
+         * @enum {string}
+         */
+        ProductImportStatusEnum: "PENDING" | "RUNNING" | "DONE" | "FAILED";
+        ProductImportUploadRequest: {
+            /**
+             * Format: binary
+             * @description CSV with columns name, sku, barcode, category, unit, purchase_price, selling_price, minimum_stock. UTF-8. At most 2 MB.
+             */
+            file: string;
+        };
         ProductRef: {
             readonly id: number;
             /** @description Stock keeping unit, unique per organization. */
@@ -2033,6 +2262,56 @@ export interface components {
             full_name?: string;
             password: string;
         };
+        /**
+         * @description * `inventory` - inventory
+         *     * `movements` - movements
+         *     * `purchases` - purchases
+         *     * `sales` - sales
+         * @enum {string}
+         */
+        ReportEnum: "inventory" | "movements" | "purchases" | "sales";
+        ReportExport: {
+            id: number;
+            report: string;
+            filters: {
+                [key: string]: unknown;
+            };
+            status: components["schemas"]["ReportExportStatusEnum"];
+            readonly file_url: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        /**
+         * @description Restricts every related-object field to the organization of the request.
+         *
+         *     Without this, a client could send the ID of a category that belongs to another
+         *     organization, and the product would be linked across tenants. With it, such an ID
+         *     fails validation with the code `does_not_exist`, exactly like an unknown ID.
+         */
+        ReportExportRequestRequest: {
+            /**
+             * Format: date
+             * @description First day, inclusive.
+             */
+            date_from?: string;
+            /**
+             * Format: date
+             * @description Last day, inclusive.
+             */
+            date_to?: string;
+            warehouse?: number;
+            report: components["schemas"]["ReportEnum"];
+        };
+        /**
+         * @description * `PENDING` - PENDING
+         *     * `RUNNING` - RUNNING
+         *     * `DONE` - DONE
+         *     * `FAILED` - FAILED
+         * @enum {string}
+         */
+        ReportExportStatusEnum: "PENDING" | "RUNNING" | "DONE" | "FAILED";
         /**
          * @description * `OWNER` - Owner
          *     * `ADMIN` - Admin
@@ -2282,6 +2561,13 @@ export interface components {
             quantity: string;
         };
         /**
+         * @description * `LOW_STOCK` - Low stock
+         *     * `LOW_STOCK_DIGEST` - Daily low-stock summary
+         *     * `EXPORT_READY` - Export ready
+         * @enum {string}
+         */
+        TypeEnum: "LOW_STOCK" | "LOW_STOCK_DIGEST" | "EXPORT_READY";
+        /**
          * @description Restricts every related-object field to the organization of the request.
          *
          *     Without this, a client could send the ID of a category that belongs to another
@@ -2312,6 +2598,9 @@ export interface components {
             readonly id: number;
             readonly name: string;
             readonly symbol: string;
+        };
+        UnreadCount: {
+            count: number;
         };
         User: {
             readonly id: number;
@@ -2425,6 +2714,7 @@ export interface operations {
                  * @description * `MEMBER_ADDED` - MEMBER_ADDED
                  *     * `MEMBER_CHANGED` - MEMBER_CHANGED
                  *     * `MEMBER_REMOVED` - MEMBER_REMOVED
+                 *     * `PRODUCTS_IMPORTED` - PRODUCTS_IMPORTED
                  *     * `PRODUCT_CREATED` - PRODUCT_CREATED
                  *     * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
                  *     * `PRODUCT_UPDATED` - PRODUCT_UPDATED
@@ -2441,7 +2731,7 @@ export interface operations {
                  *     * `TRANSFER_RECEIVED` - TRANSFER_RECEIVED
                  *     * `TRANSFER_SHIPPED` - TRANSFER_SHIPPED
                  */
-                action?: "MEMBER_ADDED" | "MEMBER_CHANGED" | "MEMBER_REMOVED" | "PRODUCT_CREATED" | "PRODUCT_DEACTIVATED" | "PRODUCT_UPDATED" | "PURCHASE_APPROVED" | "PURCHASE_CANCELLED" | "PURCHASE_RECEIVED" | "PURCHASE_REJECTED" | "PURCHASE_SUBMITTED" | "SALE_CANCELLED" | "SALE_CONFIRMED" | "SALE_DISPATCHED" | "STOCK_ADJUSTMENT" | "TRANSFER_CANCELLED" | "TRANSFER_RECEIVED" | "TRANSFER_SHIPPED";
+                action?: "MEMBER_ADDED" | "MEMBER_CHANGED" | "MEMBER_REMOVED" | "PRODUCTS_IMPORTED" | "PRODUCT_CREATED" | "PRODUCT_DEACTIVATED" | "PRODUCT_UPDATED" | "PURCHASE_APPROVED" | "PURCHASE_CANCELLED" | "PURCHASE_RECEIVED" | "PURCHASE_REJECTED" | "PURCHASE_SUBMITTED" | "SALE_CANCELLED" | "SALE_CONFIRMED" | "SALE_DISPATCHED" | "STOCK_ADJUSTMENT" | "TRANSFER_CANCELLED" | "TRANSFER_RECEIVED" | "TRANSFER_SHIPPED";
                 actor?: number;
                 created_after?: string;
                 created_before?: string;
@@ -2741,6 +3031,14 @@ export interface operations {
                 };
             };
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3769,6 +4067,184 @@ export interface operations {
             };
         };
     };
+    notifications_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /**
+                 * @description * `LOW_STOCK` - Low stock
+                 *     * `LOW_STOCK_DIGEST` - Daily low-stock summary
+                 *     * `EXPORT_READY` - Export ready
+                 */
+                type?: "EXPORT_READY" | "LOW_STOCK" | "LOW_STOCK_DIGEST";
+                /** @description Only unread */
+                unread?: boolean;
+            };
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationList"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    notifications_read_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notification"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    notifications_read_all_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    notifications_unread_count_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadCount"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     organizations_list: {
         parameters: {
             query?: {
@@ -4316,8 +4792,7 @@ export interface operations {
                 "X-Organization-ID": number;
             };
             path: {
-                /** @description A unique integer value identifying this product. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -4365,8 +4840,7 @@ export interface operations {
                 "X-Organization-ID": number;
             };
             path: {
-                /** @description A unique integer value identifying this product. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -4428,8 +4902,7 @@ export interface operations {
                 "X-Organization-ID": number;
             };
             path: {
-                /** @description A unique integer value identifying this product. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -4484,8 +4957,7 @@ export interface operations {
                 "X-Organization-ID": number;
             };
             path: {
-                /** @description A unique integer value identifying this product. */
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -4519,6 +4991,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_import_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProductImportUploadRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_import_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImport"];
                 };
             };
             403: {
@@ -5089,6 +5643,152 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_dashboard_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_exports_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportExportRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportExportRequestRequest"];
+                "multipart/form-data": components["schemas"]["ReportExportRequestRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reports_exports_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description ID of the organization to work in. The user must be an active member. */
+                "X-Organization-ID": number;
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExport"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

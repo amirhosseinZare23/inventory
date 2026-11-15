@@ -6,6 +6,7 @@ import { Button } from "@/components/form";
 import { type CurrentUser, useAuth } from "@/features/auth/AuthProvider";
 import { LowStockCount } from "@/features/inventory/InventoryPage";
 import { hasRole, useRole } from "@/features/organizations/OrganizationProvider";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { OrganizationSwitcher } from "@/features/organizations/OrganizationSwitcher";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -48,6 +49,7 @@ export function AppLayout() {
           <div className="me-auto">
             <OrganizationSwitcher />
           </div>
+          <NotificationBell />
           <LanguageSwitcher
             onChange={(language) => {
               // Remember the choice in the profile so it follows the user to other devices.

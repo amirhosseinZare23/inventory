@@ -1,7 +1,7 @@
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
 python_files = ["test_*.py"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --cov --cov-report=term-missing:skip-covered --cov-fail-under=90"
 markers = [
     "concurrency: tests that run real parallel database transactions in threads",
 ]
@@ -16,3 +16,18 @@ select = ["E", "F", "I", "B", "UP", "DJ"]
 
 [tool.ruff.lint.per-file-ignores]
 "config/settings/*.py" = ["F403", "F405"]
+
+[tool.coverage.run]
+source = ["apps", "common", "config"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "config/settings/*",
+    "config/asgi.py",
+    "config/wsgi.py",
+]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

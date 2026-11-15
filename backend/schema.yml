@@ -2,13 +2,50 @@ openapi: 3.0.3
 info:
   title: Inventory Management API
   version: 1.0.0
-  description: Multi-tenant inventory management backend.
+  description: |2
+
+    Multi-tenant inventory management: organizations, warehouses, products, stock, purchases,
+    sales, transfers, reports and an audit log.
+
+    ## Authentication
+
+    1. `POST /api/v1/auth/token/` with your email and password returns an `access` token
+       (15 minutes) and a `refresh` token (7 days).
+    2. Send `Authorization: Bearer <access>` with every request. In Swagger UI click
+       **Authorize** and paste the access token.
+    3. When the access token expires, `POST /api/v1/auth/token/refresh/` returns new tokens.
+
+    ## Selecting an organization
+
+    Almost every endpoint works inside one organization. Send its ID in the header
+    `X-Organization-ID`; Swagger UI shows an input for it on those endpoints. You must be an
+    active member; your role (OWNER, ADMIN, MANAGER, OPERATOR, VIEWER) decides what you may do.
+    Records of other organizations are answered with 404.
+
+    ## Errors
+
+    Every error has the same shape:
+
+    ```json
+    {"error": {"code": "insufficient_stock", "message": "...", "details": {}}}
+    ```
+
+    `code` is stable and meant for programs; `message` is an English explanation.
+    Validation errors have `code` = `validation_error` and one list of
+    `{"code", "message"}` per field in `details`.
+
+    ## Retrying safely
+
+    Stock adjustments and purchase receiving accept an `Idempotency-Key` header. Sending the same
+    request again with the same key returns the first result and changes nothing.
 paths:
   /api/health/:
     get:
       operationId: api_health_retrieve
-      description: Returns `ok` when the API and its database are reachable. Returns
-        503 when a dependency is down.
+      description: Returns `ok` when the API, the database and Redis are reachable.
+        Returns 503 when the database is down; Redis problems are reported but do
+        not make the API unhealthy, because only background work and caching depend
+        on it.
       summary: Check service health
       tags:
       - System
@@ -46,6 +83,7 @@ paths:
           - MEMBER_ADDED
           - MEMBER_CHANGED
           - MEMBER_REMOVED
+          - PRODUCTS_IMPORTED
           - PRODUCT_CREATED
           - PRODUCT_DEACTIVATED
           - PRODUCT_UPDATED
@@ -65,6 +103,7 @@ paths:
           * `MEMBER_ADDED` - MEMBER_ADDED
           * `MEMBER_CHANGED` - MEMBER_CHANGED
           * `MEMBER_REMOVED` - MEMBER_REMOVED
+          * `PRODUCTS_IMPORTED` - PRODUCTS_IMPORTED
           * `PRODUCT_CREATED` - PRODUCT_CREATED
           * `PRODUCT_DEACTIVATED` - PRODUCT_DEACTIVATED
           * `PRODUCT_UPDATED` - PRODUCT_UPDATED
@@ -402,6 +441,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/auth/token/refresh/:
     post:
       operationId: auth_token_refresh_create
@@ -439,10 +484,8 @@ paths:
     get:
       operationId: categories_list
       description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
+        Category lists are read on almost every page and change rarely, so they are cached
+        per organization and per query string. Any write invalidates them after the commit.
       summary: List categorys
       parameters:
       - in: header
@@ -570,10 +613,8 @@ paths:
     get:
       operationId: categories_retrieve
       description: |-
-        DELETE deactivates the record instead of removing it.
-
-        Business records (products, warehouses, suppliers, customers) are referenced by
-        historical documents, so they are kept and marked `is_active = False`.
+        Category lists are read on almost every page and change rarely, so they are cached
+        per organization and per query string. Any write invalidates them after the commit.
       summary: Get a category
       parameters:
       - in: header
@@ -1612,6 +1653,200 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      description: Only the current user's notifications in the selected organization.
+      summary: List my notifications
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - EXPORT_READY
+          - LOW_STOCK
+          - LOW_STOCK_DIGEST
+        description: |-
+          * `LOW_STOCK` - Low stock
+          * `LOW_STOCK_DIGEST` - Daily low-stock summary
+          * `EXPORT_READY` - Export ready
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+        description: Only unread
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/notifications/{id}/read/:
+    post:
+      operationId: notifications_read_create
+      summary: Mark a notification as read
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      summary: Mark all my notifications as read
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      summary: Count my unread notifications
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnreadCount'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/organizations/:
     get:
       operationId: organizations_list
@@ -2206,8 +2441,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2254,8 +2489,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2320,8 +2555,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2386,8 +2621,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: integer
-        description: A unique integer value identifying this product.
+          type: string
+          pattern: ^\d+$
         required: true
       tags:
       - Products
@@ -2410,6 +2645,92 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
         '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import/:
+    post:
+      operationId: products_import_create
+      description: 'Uploads a CSV file and returns 202. A background worker validates
+        every row like the product API; invalid rows are reported with their row number
+        and error codes and do not stop the import. Roles: OWNER, ADMIN, MANAGER.'
+      summary: Import products from CSV
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Products
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductImportUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import/{id}/:
+    get:
+      operationId: products_import_retrieve
+      summary: Get a product import
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Products
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductImport'
+          description: ''
+        '404':
           content:
             application/json:
               schema:
@@ -3042,6 +3363,157 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
         '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/dashboard/:
+    get:
+      operationId: reports_dashboard_retrieve
+      description: Key numbers of the organization. Cached for 60 seconds, so values
+        can be up to a minute old. Every member may read it.
+      summary: Dashboard summary
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/exports/:
+    post:
+      operationId: reports_exports_create
+      description: 'Stores the request and returns 202 immediately. A background worker
+        builds the file and sends an EXPORT_READY notification. Poll the export until
+        `status` is DONE, then download `file_url`. Roles: OWNER, ADMIN, MANAGER,
+        VIEWER.'
+      summary: Start an Excel export
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      tags:
+      - Reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportExportRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportExport'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reports/exports/{id}/:
+    get:
+      operationId: reports_exports_retrieve
+      description: 'Base for reports: organization scoping, report roles and query
+        validation.'
+      summary: Get an export
+      parameters:
+      - in: header
+        name: X-Organization-ID
+        schema:
+          type: integer
+        description: ID of the organization to work in. The user must be an active
+          member.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportExport'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
           content:
             application/json:
               schema:
@@ -5552,6 +6024,27 @@ components:
       - name
       - orders
       - value
+    Dashboard:
+      type: object
+      properties:
+        inventory_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,22}(?:\.\d{0,2})?$
+        low_stock_count:
+          type: integer
+        purchases_awaiting_approval:
+          type: integer
+        purchases_awaiting_receipt:
+          type: integer
+        sales_awaiting_dispatch:
+          type: integer
+      required:
+      - inventory_value
+      - low_stock_count
+      - purchases_awaiting_approval
+      - purchases_awaiting_receipt
+      - sales_awaiting_dispatch
     Detail:
       type: object
       properties:
@@ -5591,8 +6084,11 @@ components:
           $ref: '#/components/schemas/HealthStatusEnum'
         database:
           $ref: '#/components/schemas/HealthStatusEnum'
+        redis:
+          $ref: '#/components/schemas/HealthStatusEnum'
       required:
       - database
+      - redis
       - status
     HealthStatusEnum:
       enum:
@@ -5814,6 +6310,33 @@ components:
       required:
       - organization
       - role
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        params:
+          readOnly: true
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - params
+      - read_at
+      - type
     Organization:
       type: object
       properties:
@@ -5992,6 +6515,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Member'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
     PaginatedOrganizationList:
       type: object
       required:
@@ -6574,6 +7120,80 @@ components:
       - unit
       - unit_detail
       - updated_at
+    ProductImport:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProductImportStatusEnum'
+          readOnly: true
+        total_rows:
+          type: integer
+          readOnly: true
+        created_count:
+          type: integer
+          readOnly: true
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImportRowError'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_count
+      - errors
+      - finished_at
+      - id
+      - status
+      - total_rows
+    ProductImportRowError:
+      type: object
+      properties:
+        row:
+          type: integer
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - errors
+      - row
+    ProductImportStatusEnum:
+      enum:
+      - PENDING
+      - RUNNING
+      - DONE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `RUNNING` - Running
+        * `DONE` - Done
+        * `FAILED` - Failed
+    ProductImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: CSV with columns name, sku, barcode, category, unit, purchase_price,
+            selling_price, minimum_stock. UTF-8. At most 2 MB.
+      required:
+      - file
     ProductRef:
       type: object
       properties:
@@ -6984,6 +7604,84 @@ components:
       required:
       - email
       - password
+    ReportEnum:
+      enum:
+      - inventory
+      - movements
+      - purchases
+      - sales
+      type: string
+      description: |-
+        * `inventory` - inventory
+        * `movements` - movements
+        * `purchases` - purchases
+        * `sales` - sales
+    ReportExport:
+      type: object
+      properties:
+        id:
+          type: integer
+        report:
+          type: string
+        filters:
+          type: object
+          additionalProperties: {}
+        status:
+          $ref: '#/components/schemas/ReportExportStatusEnum'
+        file_url:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - file_url
+      - filters
+      - finished_at
+      - id
+      - report
+      - status
+    ReportExportRequestRequest:
+      type: object
+      description: |-
+        Restricts every related-object field to the organization of the request.
+
+        Without this, a client could send the ID of a category that belongs to another
+        organization, and the product would be linked across tenants. With it, such an ID
+        fails validation with the code `does_not_exist`, exactly like an unknown ID.
+      properties:
+        date_from:
+          type: string
+          format: date
+          description: First day, inclusive.
+        date_to:
+          type: string
+          format: date
+          description: Last day, inclusive.
+        warehouse:
+          type: integer
+        report:
+          $ref: '#/components/schemas/ReportEnum'
+      required:
+      - report
+    ReportExportStatusEnum:
+      enum:
+      - PENDING
+      - RUNNING
+      - DONE
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - PENDING
+        * `RUNNING` - RUNNING
+        * `DONE` - DONE
+        * `FAILED` - FAILED
     RoleEnum:
       enum:
       - OWNER
@@ -7601,6 +8299,16 @@ components:
       required:
       - product
       - quantity
+    TypeEnum:
+      enum:
+      - LOW_STOCK
+      - LOW_STOCK_DIGEST
+      - EXPORT_READY
+      type: string
+      description: |-
+        * `LOW_STOCK` - Low stock
+        * `LOW_STOCK_DIGEST` - Daily low-stock summary
+        * `EXPORT_READY` - Export ready
     Unit:
       type: object
       description: |-
@@ -7669,6 +8377,13 @@ components:
       - id
       - name
       - symbol
+    UnreadCount:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
     User:
       type: object
       properties:
@@ -7882,3 +8597,5 @@ tags:
   description: Activity log of the organization
 - name: Reports
   description: Inventory, movement, purchase and sales reports
+- name: Notifications
+  description: Messages for the current user

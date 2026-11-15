@@ -24,5 +24,9 @@
   "topSold": "Most sold products",
   "supplier": "Supplier",
   "customer": "Customer",
-  "orders": "Orders"
+  "orders": "Orders",
+  "exportExcel": "Export to Excel",
+  "exportRunning": "Building the file...",
+  "download": "Download",
+  "exportFailed": "The export failed."
 }

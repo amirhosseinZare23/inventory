@@ -7,6 +7,7 @@ variables (or the `.env` file in the repository root) with python-decouple.
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
 from decouple import Csv, config
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -47,11 +48,13 @@ INSTALLED_APPS = [
     "apps.transfers",
     "apps.audit",
     "apps.reports",
+    "apps.notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
+    "common.logging.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -108,6 +111,10 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Uploaded and generated files (report exports).
+MEDIA_URL = "/media/"
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Django REST Framework
@@ -128,6 +135,17 @@ REST_FRAMEWORK = {
     ],
     "EXCEPTION_HANDLER": "common.exceptions.api_exception_handler",
     "COERCE_DECIMAL_TO_STRING": True,
+    # Limits per client. "auth" is used by login, registration and password reset, where
+    # guessing passwords or flooding emails must be slowed down.
+    "DEFAULT_THROTTLE_CLASSES": [
+        "common.throttling.AnonRateThrottle",
+        "common.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": config("THROTTLE_ANON", default="120/min"),
+        "user": config("THROTTLE_USER", default="1200/min"),
+        "auth": config("THROTTLE_AUTH", default="10/min"),
+    },
     "DEFAULT_SCHEMA_CLASS": "common.schema.AutoSchema",
 }
 
@@ -146,9 +164,46 @@ SIMPLE_JWT = {
 }
 
 # OpenAPI documentation (see docs/03-api-documentation.md)
+API_DESCRIPTION = """
+Multi-tenant inventory management: organizations, warehouses, products, stock, purchases,
+sales, transfers, reports and an audit log.
+
+## Authentication
+
+1. `POST /api/v1/auth/token/` with your email and password returns an `access` token
+   (15 minutes) and a `refresh` token (7 days).
+2. Send `Authorization: Bearer <access>` with every request. In Swagger UI click
+   **Authorize** and paste the access token.
+3. When the access token expires, `POST /api/v1/auth/token/refresh/` returns new tokens.
+
+## Selecting an organization
+
+Almost every endpoint works inside one organization. Send its ID in the header
+`X-Organization-ID`; Swagger UI shows an input for it on those endpoints. You must be an
+active member; your role (OWNER, ADMIN, MANAGER, OPERATOR, VIEWER) decides what you may do.
+Records of other organizations are answered with 404.
+
+## Errors
+
+Every error has the same shape:
+
+```json
+{"error": {"code": "insufficient_stock", "message": "...", "details": {}}}
+```
+
+`code` is stable and meant for programs; `message` is an English explanation.
+Validation errors have `code` = `validation_error` and one list of
+`{"code", "message"}` per field in `details`.
+
+## Retrying safely
+
+Stock adjustments and purchase receiving accept an `Idempotency-Key` header. Sending the same
+request again with the same key returns the first result and changes nothing.
+"""
+
 SPECTACULAR_SETTINGS = {
     "TITLE": "Inventory Management API",
-    "DESCRIPTION": "Multi-tenant inventory management backend.",
+    "DESCRIPTION": API_DESCRIPTION,
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v1",
@@ -178,9 +233,56 @@ SPECTACULAR_SETTINGS = {
         {"name": "Transfers", "description": "Stock transfers between warehouses"},
         {"name": "Audit", "description": "Activity log of the organization"},
         {"name": "Reports", "description": "Inventory, movement, purchase and sales reports"},
+        {"name": "Notifications", "description": "Messages for the current user"},
     ],
 }
 
 # The frontend is served from the same origin through Nginx, so no origin is allowed
 # by default. Set CORS_ALLOWED_ORIGINS only if another origin must call the API.
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+
+# Redis and Celery
+REDIS_URL = config("REDIS_URL", default="redis://localhost:6379/0")
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": REDIS_URL,
+        "TIMEOUT": 300,
+    }
+}
+CELERY_BROKER_URL = REDIS_URL
+CELERY_RESULT_BACKEND = REDIS_URL
+CELERY_TASK_ACKS_LATE = True  # a task is re-delivered if the worker dies while running it
+CELERY_TASK_TIME_LIMIT = 10 * 60
+CELERY_TASK_SOFT_TIME_LIMIT = 9 * 60
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_BEAT_SCHEDULE = {
+    "low-stock-digest": {
+        "task": "apps.notifications.tasks.send_low_stock_digest",
+        "schedule": crontab(hour=7, minute=0),
+    },
+}
+
+# Logging: readable lines in development, JSON in production (see production.py).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "common.logging.RequestIdFilter"}},
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"},
+        "json": {"()": "common.logging.JsonFormatter"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "plain",
+        }
+    },
+    "root": {"handlers": ["console"], "level": config("LOG_LEVEL", default="INFO")},
+    "loggers": {
+        # Request bodies are never logged; Django's request logger only writes the path.
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
+}

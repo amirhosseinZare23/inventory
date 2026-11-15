@@ -110,6 +110,11 @@ class StockMovement(AppendOnlyModel):
                 name="inventory_movement_history",
             ),
             models.Index(fields=["reference_type", "reference_id"], name="inventory_movement_ref"),
+            # The history page lists the newest movements of an organization. Without this
+            # index PostgreSQL reads and sorts the whole history to return 20 rows.
+            models.Index(
+                fields=["organization", "-created_at", "-id"], name="inventory_movement_recent"
+            ),
         ]
 
     def __str__(self) -> str:

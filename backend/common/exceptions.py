@@ -134,4 +134,7 @@ def api_exception_handler(exc, context):
     if isinstance(exc, exceptions.NotAuthenticated | exceptions.AuthenticationFailed):
         code = "not_authenticated"
     message = str(exc.detail) if hasattr(exc, "detail") else str(exc)
-    return _error_response(code, message, {}, response.status_code, headers)
+    details = {}
+    if isinstance(exc, exceptions.Throttled) and exc.wait is not None:
+        details = {"wait_seconds": int(exc.wait)}
+    return _error_response(code, message, details, response.status_code, headers)

@@ -95,3 +95,30 @@ class Product(OrganizationOwnedModel):
 
     def __str__(self) -> str:
         return f"{self.sku} {self.name}"
+
+
+class ImportStatus(models.TextChoices):
+    PENDING = "PENDING", "Pending"
+    RUNNING = "RUNNING", "Running"
+    DONE = "DONE", "Done"
+    FAILED = "FAILED", "Failed"
+
+
+class ProductImport(OrganizationOwnedModel):
+    """A CSV file of products, processed in the background."""
+
+    file = models.FileField(upload_to="imports/%Y/%m/")
+    status = models.CharField(
+        max_length=20, choices=ImportStatus.choices, default=ImportStatus.PENDING
+    )
+    total_rows = models.PositiveIntegerField(default=0)
+    created_count = models.PositiveIntegerField(default=0)
+    errors = models.JSONField(default=list, blank=True)
+    requested_by = models.ForeignKey("accounts.User", on_delete=models.PROTECT, related_name="+")
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"Product import {self.pk} ({self.status})"

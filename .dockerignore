@@ -1,0 +1,6 @@
+# Build context of the frontend image (repository root): only frontend/ and nginx/.
+*
+!frontend/
+!nginx/
+frontend/node_modules
+frontend/dist

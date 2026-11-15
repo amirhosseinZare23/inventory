@@ -99,3 +99,42 @@ class SalesReportSerializer(serializers.Serializer):
     date_to = serializers.DateField(allow_null=True)
     customers = CustomerTotalSerializer(many=True)
     top_products = TopProductSerializer(many=True)
+
+
+class ReportExportRequestSerializer(ReportQuerySerializer):
+    report = serializers.ChoiceField(choices=["inventory", "movements", "purchases", "sales"])
+
+    def to_filters(self) -> dict:
+        """JSON-safe filters to store on the export."""
+        data = self.validated_data
+        filters = {}
+        for name in ("date_from", "date_to"):
+            if data.get(name):
+                filters[name] = data[name].isoformat()
+        if data.get("warehouse"):
+            filters["warehouse"] = data["warehouse"].pk
+        return filters
+
+
+class ReportExportSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    report = serializers.CharField()
+    filters = serializers.DictField()
+    status = serializers.ChoiceField(choices=["PENDING", "RUNNING", "DONE", "FAILED"])
+    file_url = serializers.SerializerMethodField()
+    created_at = serializers.DateTimeField()
+    finished_at = serializers.DateTimeField(allow_null=True)
+
+    def get_file_url(self, export) -> str | None:
+        if export.status != "DONE" or not export.file:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(export.file.url) if request else export.file.url
+
+
+class DashboardSerializer(serializers.Serializer):
+    inventory_value = serializers.DecimalField(max_digits=24, decimal_places=2)
+    low_stock_count = serializers.IntegerField()
+    purchases_awaiting_approval = serializers.IntegerField()
+    purchases_awaiting_receipt = serializers.IntegerField()
+    sales_awaiting_dispatch = serializers.IntegerField()

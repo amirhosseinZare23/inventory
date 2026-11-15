@@ -54,6 +54,7 @@ INSTALLED_APPS = [
 AUTH_USER_MODEL = "accounts.User"
 
 MIDDLEWARE = [
+    "common.logging.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -260,5 +261,28 @@ CELERY_BEAT_SCHEDULE = {
     "low-stock-digest": {
         "task": "apps.notifications.tasks.send_low_stock_digest",
         "schedule": crontab(hour=7, minute=0),
+    },
+}
+
+# Logging: readable lines in development, JSON in production (see production.py).
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"request_id": {"()": "common.logging.RequestIdFilter"}},
+    "formatters": {
+        "plain": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"},
+        "json": {"()": "common.logging.JsonFormatter"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "filters": ["request_id"],
+            "formatter": "plain",
+        }
+    },
+    "root": {"handlers": ["console"], "level": config("LOG_LEVEL", default="INFO")},
+    "loggers": {
+        # Request bodies are never logged; Django's request logger only writes the path.
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
     },
 }

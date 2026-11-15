@@ -35,6 +35,7 @@ services:
       context: ./backend
       args:
         REQUIREMENTS: development
+    image: inventory-backend
     env_file: .env
     environment: &backend-env
       POSTGRES_HOST: db

@@ -95,3 +95,19 @@ docker compose -f docker-compose.prod.yml stop backend worker beat
 COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.production" scripts/restore.sh backups/<file>.sql.gz
 docker compose -f docker-compose.prod.yml start backend worker beat
 ```
+
+## 6. Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request to `develop` and `main`:
+
+| Job | Checks |
+|---|---|
+| Backend | ruff, migrations up to date, pytest with the 90% coverage threshold (against PostgreSQL and Redis service containers), OpenAPI schema valid and identical to the committed `schema.yml` |
+| Frontend | generated API types identical to the committed `schema.d.ts`, ESLint, TypeScript, translation check, Vitest, production build |
+| Docker | both production images build (runs after the other two pass) |
+
+Protect the branches on GitHub so nothing is merged without a green pipeline: **Settings → Branches → Add branch ruleset** for `main` and `develop`:
+
+- Require a pull request before merging.
+- Require status checks to pass: `Backend (lint, tests, API schema)`, `Frontend (types, lint, i18n, tests, build)`, `Production images build`.
+- Block force pushes.

@@ -38,8 +38,11 @@ cd frontend && npm install && cd ..
 
 docker compose up --build                  # everything behind Nginx on http://localhost:8080
 docker compose exec backend python manage.py createsuperuser
-docker compose exec backend python manage.py seed_demo   # optional demo data
+docker compose exec backend python manage.py seed_demo      # optional: 2,000 products for performance tests
+docker compose exec backend python manage.py seed_grocery   # optional: Persian grocery chain sample data
 ```
+
+`seed_grocery` creates the grocery chain «فروشگاه‌های زنجیره‌ای سبزینه» with three warehouses, 33 products sold by weight (kg) or by count, and a realistic history: purchases, transfers to the branches, sales, damage write-offs and low-stock products. Log in as `manager@sabzineh.example` (also `owner@`, `operator@`, `viewer@`) with the password `Grocery-Pass-2026`. The data is in `backend/apps/organizations/management/commands/data/grocery_fa.json`; edit it to make your own scenario.
 
 | URL | What |
 |---|---|

@@ -1,0 +1,228 @@
+{
+  "organization": {
+    "name": "فروشگاه‌های زنجیره‌ای سبزینه"
+  },
+  "users": [
+    {"email": "owner@sabzineh.example", "full_name": "علی رضایی", "role": "OWNER"},
+    {"email": "manager@sabzineh.example", "full_name": "مریم احمدی", "role": "MANAGER"},
+    {"email": "operator@sabzineh.example", "full_name": "رضا کریمی", "role": "OPERATOR"},
+    {"email": "viewer@sabzineh.example", "full_name": "سارا محمدی", "role": "VIEWER"}
+  ],
+  "units": [
+    {"key": "kg", "name": "کیلوگرم", "symbol": "کیلو"},
+    {"key": "piece", "name": "عدد", "symbol": "عدد"},
+    {"key": "pack", "name": "بسته", "symbol": "بسته"},
+    {"key": "bag", "name": "کیسه ۱۰ کیلویی", "symbol": "کیسه"}
+  ],
+  "categories": [
+    {"key": "dairy", "name": "لبنیات"},
+    {"key": "produce", "name": "میوه و سبزیجات"},
+    {"key": "rice", "name": "برنج و حبوبات"},
+    {"key": "bread", "name": "نان و غلات"},
+    {"key": "meat", "name": "گوشت و مرغ"},
+    {"key": "drinks", "name": "نوشیدنی"},
+    {"key": "pantry", "name": "روغن و چاشنی"},
+    {"key": "cleaning", "name": "شوینده و بهداشتی"}
+  ],
+  "warehouses": [
+    {"key": "central", "code": "WH-CEN", "name": "انبار مرکزی", "address": "تهران، جاده مخصوص کرج، کیلومتر ۱۲"},
+    {"key": "vanak", "code": "WH-VNK", "name": "شعبه ونک", "address": "تهران، میدان ونک، خیابان ملاصدرا"},
+    {"key": "tajrish", "code": "WH-TJR", "name": "شعبه تجریش", "address": "تهران، میدان تجریش، خیابان شهرداری"}
+  ],
+  "suppliers": [
+    {"key": "dairy", "name": "پخش لبنیات البرز", "phone": "021-44556677", "email": "sales@alborz-dairy.example", "address": "کرج، شهرک صنعتی"},
+    {"key": "produce", "name": "باغات و صیفی‌جات دماوند", "phone": "021-76543210", "email": "orders@damavand-farm.example", "address": "دماوند، جاده هراز"},
+    {"key": "rice", "name": "بنکداری برنج شمال", "phone": "013-33445566", "email": "info@shomal-rice.example", "address": "رشت، بلوار امام"},
+    {"key": "meat", "name": "مرغداری و دامپروری سپیده", "phone": "021-55667788", "email": "sepideh@meat.example", "address": "ورامین"},
+    {"key": "drinks", "name": "پخش نوشیدنی آریا", "phone": "021-88990011", "email": "aria@drinks.example", "address": "تهران، خیابان آزادی"}
+  ],
+  "customers": [
+    {"key": "restaurant", "name": "رستوران سنتی خانه", "phone": "021-22334455", "email": "khaneh@restaurant.example", "address": "تهران، خیابان ولیعصر"},
+    {"key": "cafe", "name": "کافه نارنج", "phone": "021-26658899", "email": "naranj@cafe.example", "address": "تهران، خیابان گاندی"},
+    {"key": "hotel", "name": "هتل آسمان", "phone": "021-22001122", "email": "purchase@aseman-hotel.example", "address": "تهران، بزرگراه چمران"},
+    {"key": "kindergarten", "name": "مهدکودک گل‌ها", "phone": "021-22113344", "email": "", "address": "تهران، زعفرانیه"},
+    {"key": "walkin", "name": "مشتری حضوری", "phone": "", "email": "", "address": ""}
+  ],
+  "products": [
+    {"sku": "DAI-001", "name": "شیر پرچرب ۱ لیتری", "category": "dairy", "unit": "piece", "purchase_price": "38000", "selling_price": "45000", "minimum_stock": "40", "barcode": "6260100000011", "initial": "120"},
+    {"sku": "DAI-002", "name": "ماست کم‌چرب ۲ کیلویی", "category": "dairy", "unit": "piece", "purchase_price": "95000", "selling_price": "115000", "minimum_stock": "20", "barcode": "6260100000028", "initial": "60"},
+    {"sku": "DAI-003", "name": "پنیر سفید ۴۰۰ گرمی", "category": "dairy", "unit": "piece", "purchase_price": "70000", "selling_price": "85000", "minimum_stock": "25", "barcode": "6260100000035", "initial": "80"},
+    {"sku": "DAI-004", "name": "کره ۱۰۰ گرمی", "category": "dairy", "unit": "piece", "purchase_price": "48000", "selling_price": "58000", "minimum_stock": "30", "barcode": "6260100000042", "initial": "90"},
+    {"sku": "DAI-005", "name": "دوغ ۱.۵ لیتری", "category": "dairy", "unit": "piece", "purchase_price": "30000", "selling_price": "38000", "minimum_stock": "30", "barcode": "6260100000059", "initial": "100"},
+
+    {"sku": "VEG-001", "name": "گوجه‌فرنگی", "category": "produce", "unit": "kg", "purchase_price": "28000", "selling_price": "38000", "minimum_stock": "50", "barcode": "", "initial": "180.500"},
+    {"sku": "VEG-002", "name": "خیار", "category": "produce", "unit": "kg", "purchase_price": "25000", "selling_price": "34000", "minimum_stock": "40", "barcode": "", "initial": "140"},
+    {"sku": "VEG-003", "name": "سیب‌زمینی", "category": "produce", "unit": "kg", "purchase_price": "22000", "selling_price": "30000", "minimum_stock": "80", "barcode": "", "initial": "300"},
+    {"sku": "VEG-004", "name": "پیاز", "category": "produce", "unit": "kg", "purchase_price": "18000", "selling_price": "25000", "minimum_stock": "60", "barcode": "", "initial": "250"},
+    {"sku": "FRU-001", "name": "سیب قرمز", "category": "produce", "unit": "kg", "purchase_price": "45000", "selling_price": "60000", "minimum_stock": "40", "barcode": "", "initial": "120"},
+    {"sku": "FRU-002", "name": "پرتقال تامسون", "category": "produce", "unit": "kg", "purchase_price": "50000", "selling_price": "68000", "minimum_stock": "40", "barcode": "", "initial": "90.750"},
+    {"sku": "FRU-003", "name": "موز", "category": "produce", "unit": "kg", "purchase_price": "85000", "selling_price": "110000", "minimum_stock": "50", "barcode": "", "initial": "45"},
+
+    {"sku": "RIC-001", "name": "برنج هاشمی گیلان", "category": "rice", "unit": "kg", "purchase_price": "180000", "selling_price": "220000", "minimum_stock": "100", "barcode": "", "initial": "400"},
+    {"sku": "RIC-002", "name": "برنج پاکستانی (کیسه ۱۰ کیلویی)", "category": "rice", "unit": "bag", "purchase_price": "1450000", "selling_price": "1650000", "minimum_stock": "10", "barcode": "6260200000016", "initial": "35"},
+    {"sku": "LEG-001", "name": "لوبیا قرمز", "category": "rice", "unit": "kg", "purchase_price": "120000", "selling_price": "150000", "minimum_stock": "30", "barcode": "", "initial": "80"},
+    {"sku": "LEG-002", "name": "عدس", "category": "rice", "unit": "kg", "purchase_price": "110000", "selling_price": "135000", "minimum_stock": "30", "barcode": "", "initial": "75"},
+    {"sku": "LEG-003", "name": "نخود", "category": "rice", "unit": "kg", "purchase_price": "130000", "selling_price": "160000", "minimum_stock": "25", "barcode": "", "initial": "60"},
+
+    {"sku": "BRD-001", "name": "نان تست سبوس‌دار", "category": "bread", "unit": "pack", "purchase_price": "42000", "selling_price": "52000", "minimum_stock": "30", "barcode": "6260300000013", "initial": "70"},
+    {"sku": "BRD-002", "name": "نان لواش", "category": "bread", "unit": "pack", "purchase_price": "15000", "selling_price": "20000", "minimum_stock": "50", "barcode": "", "initial": "150"},
+    {"sku": "BRD-003", "name": "ماکارونی ۵۰۰ گرمی", "category": "bread", "unit": "pack", "purchase_price": "32000", "selling_price": "40000", "minimum_stock": "40", "barcode": "6260300000037", "initial": "160"},
+
+    {"sku": "MEA-001", "name": "مرغ تازه", "category": "meat", "unit": "kg", "purchase_price": "145000", "selling_price": "175000", "minimum_stock": "40", "barcode": "", "initial": "85.250"},
+    {"sku": "MEA-002", "name": "گوشت گوسفندی", "category": "meat", "unit": "kg", "purchase_price": "850000", "selling_price": "980000", "minimum_stock": "15", "barcode": "", "initial": "30.400"},
+    {"sku": "MEA-003", "name": "گوشت چرخ‌کرده گوساله", "category": "meat", "unit": "kg", "purchase_price": "620000", "selling_price": "720000", "minimum_stock": "20", "barcode": "", "initial": "18.600"},
+
+    {"sku": "DRK-001", "name": "آب معدنی ۱.۵ لیتری (بسته ۶ عددی)", "category": "drinks", "unit": "pack", "purchase_price": "90000", "selling_price": "115000", "minimum_stock": "25", "barcode": "6260400000010", "initial": "80"},
+    {"sku": "DRK-002", "name": "نوشابه خانواده", "category": "drinks", "unit": "piece", "purchase_price": "35000", "selling_price": "45000", "minimum_stock": "30", "barcode": "6260400000027", "initial": "100"},
+    {"sku": "DRK-003", "name": "چای سیاه ۵۰۰ گرمی", "category": "drinks", "unit": "pack", "purchase_price": "260000", "selling_price": "310000", "minimum_stock": "20", "barcode": "6260400000034", "initial": "50"},
+
+    {"sku": "OIL-001", "name": "روغن مایع ۱.۸ لیتری", "category": "pantry", "unit": "piece", "purchase_price": "210000", "selling_price": "250000", "minimum_stock": "25", "barcode": "6260500000017", "initial": "70"},
+    {"sku": "SPC-001", "name": "رب گوجه‌فرنگی ۸۰۰ گرمی", "category": "pantry", "unit": "piece", "purchase_price": "95000", "selling_price": "115000", "minimum_stock": "30", "barcode": "6260500000024", "initial": "90"},
+    {"sku": "SPC-002", "name": "زعفران یک مثقالی", "category": "pantry", "unit": "piece", "purchase_price": "750000", "selling_price": "900000", "minimum_stock": "15", "barcode": "6260500000031", "initial": "12"},
+    {"sku": "SPC-003", "name": "شکر", "category": "pantry", "unit": "kg", "purchase_price": "48000", "selling_price": "58000", "minimum_stock": "50", "barcode": "", "initial": "200"},
+    {"sku": "SPC-004", "name": "نمک یددار", "category": "pantry", "unit": "pack", "purchase_price": "12000", "selling_price": "16000", "minimum_stock": "30", "barcode": "6260500000048", "initial": "100"},
+
+    {"sku": "CLN-001", "name": "مایع ظرفشویی ۱ لیتری", "category": "cleaning", "unit": "piece", "purchase_price": "75000", "selling_price": "92000", "minimum_stock": "20", "barcode": "6260600000014", "initial": "60"},
+    {"sku": "CLN-002", "name": "پودر لباسشویی ۵۰۰ گرمی", "category": "cleaning", "unit": "pack", "purchase_price": "85000", "selling_price": "105000", "minimum_stock": "15", "barcode": "6260600000021", "initial": "40"}
+  ],
+  "purchases": [
+    {
+      "supplier": "dairy", "warehouse": "central", "status": "RECEIVED",
+      "note": "سفارش هفتگی لبنیات",
+      "items": [
+        {"sku": "DAI-001", "quantity": "100", "unit_price": "38000"},
+        {"sku": "DAI-002", "quantity": "40", "unit_price": "95000"},
+        {"sku": "DAI-003", "quantity": "50", "unit_price": "70000"}
+      ],
+      "receipts": [{"note": "تحویل کامل با یخچال‌دار", "items": null}]
+    },
+    {
+      "supplier": "produce", "warehouse": "central", "status": "PARTIALLY_RECEIVED",
+      "note": "صیفی‌جات و میوه برای آخر هفته",
+      "items": [
+        {"sku": "VEG-001", "quantity": "100", "unit_price": "27500"},
+        {"sku": "VEG-003", "quantity": "200", "unit_price": "21500"},
+        {"sku": "FRU-001", "quantity": "80", "unit_price": "44000"}
+      ],
+      "receipts": [
+        {"note": "بار اول؛ سیب فردا می‌رسد", "items": [
+          {"sku": "VEG-001", "quantity": "60.250"},
+          {"sku": "VEG-003", "quantity": "200"}
+        ]}
+      ]
+    },
+    {
+      "supplier": "rice", "warehouse": "central", "status": "APPROVED",
+      "note": "برنج و حبوبات ماهانه",
+      "items": [
+        {"sku": "RIC-001", "quantity": "300", "unit_price": "178000"},
+        {"sku": "LEG-001", "quantity": "50", "unit_price": "118000"}
+      ]
+    },
+    {
+      "supplier": "meat", "warehouse": "central", "status": "SUBMITTED",
+      "note": "گوشت چرخ‌کرده کم شده است",
+      "items": [
+        {"sku": "MEA-003", "quantity": "40", "unit_price": "615000"},
+        {"sku": "MEA-001", "quantity": "60", "unit_price": "143000"}
+      ]
+    },
+    {
+      "supplier": "drinks", "warehouse": "central", "status": "DRAFT",
+      "note": "پیش‌نویس سفارش نوشیدنی تابستان",
+      "items": [{"sku": "DRK-001", "quantity": "50", "unit_price": "90000"}]
+    }
+  ],
+  "transfers": [
+    {
+      "source": "central", "destination": "vanak", "status": "RECEIVED",
+      "note": "تأمین هفتگی شعبه ونک",
+      "items": [
+        {"sku": "DAI-001", "quantity": "40"},
+        {"sku": "VEG-001", "quantity": "30.500"},
+        {"sku": "BRD-002", "quantity": "60"},
+        {"sku": "RIC-001", "quantity": "50"},
+        {"sku": "MEA-001", "quantity": "20"}
+      ]
+    },
+    {
+      "source": "central", "destination": "tajrish", "status": "RECEIVED",
+      "note": "تأمین هفتگی شعبه تجریش",
+      "items": [
+        {"sku": "DAI-003", "quantity": "30"},
+        {"sku": "FRU-002", "quantity": "25"},
+        {"sku": "VEG-003", "quantity": "80"},
+        {"sku": "DRK-002", "quantity": "40"},
+        {"sku": "SPC-001", "quantity": "30"}
+      ]
+    },
+    {
+      "source": "central", "destination": "vanak", "status": "IN_TRANSIT",
+      "note": "ارسال تکمیلی؛ در راه شعبه",
+      "items": [
+        {"sku": "FRU-001", "quantity": "30"},
+        {"sku": "DAI-005", "quantity": "40"}
+      ]
+    },
+    {
+      "source": "central", "destination": "tajrish", "status": "DRAFT",
+      "note": "پیش‌نویس ارسال روغن",
+      "items": [{"sku": "OIL-001", "quantity": "20"}]
+    }
+  ],
+  "sales": [
+    {
+      "customer": "restaurant", "warehouse": "central", "status": "DISPATCHED",
+      "note": "سفارش هفتگی رستوران",
+      "items": [
+        {"sku": "RIC-001", "quantity": "120", "unit_price": "210000"},
+        {"sku": "MEA-001", "quantity": "35.750"},
+        {"sku": "OIL-001", "quantity": "15"},
+        {"sku": "SPC-001", "quantity": "20"}
+      ]
+    },
+    {
+      "customer": "cafe", "warehouse": "vanak", "status": "DISPATCHED",
+      "note": "",
+      "items": [
+        {"sku": "DAI-001", "quantity": "25"},
+        {"sku": "BRD-002", "quantity": "40"},
+        {"sku": "VEG-001", "quantity": "12.250"}
+      ]
+    },
+    {
+      "customer": "walkin", "warehouse": "tajrish", "status": "DISPATCHED",
+      "note": "فروش روزانه",
+      "items": [
+        {"sku": "FRU-002", "quantity": "18.400"},
+        {"sku": "DAI-003", "quantity": "22"},
+        {"sku": "DRK-002", "quantity": "30"}
+      ]
+    },
+    {
+      "customer": "hotel", "warehouse": "central", "status": "CONFIRMED",
+      "note": "تحویل فردا صبح",
+      "items": [
+        {"sku": "RIC-002", "quantity": "8"},
+        {"sku": "LEG-002", "quantity": "20"},
+        {"sku": "SPC-003", "quantity": "50"}
+      ]
+    },
+    {
+      "customer": "kindergarten", "warehouse": "vanak", "status": "DRAFT",
+      "note": "منتظر تأیید مدیر مهدکودک",
+      "items": [{"sku": "DAI-001", "quantity": "10"}]
+    },
+    {
+      "customer": "restaurant", "warehouse": "central", "status": "CANCELLED",
+      "note": "مشتری سفارش را لغو کرد",
+      "items": [{"sku": "MEA-002", "quantity": "10"}]
+    }
+  ],
+  "adjustments": [
+    {"warehouse": "vanak", "sku": "VEG-001", "quantity": "-3.750", "reason": "DAMAGE", "note": "گوجه‌فرنگی‌های له‌شده در حمل‌ونقل"},
+    {"warehouse": "central", "sku": "FRU-003", "quantity": "-5", "reason": "DAMAGE", "note": "موزهای بیش از حد رسیده"},
+    {"warehouse": "central", "sku": "LEG-003", "quantity": "2.500", "reason": "COUNT_CORRECTION", "note": "اصلاح پس از انبارگردانی ماهانه"},
+    {"warehouse": "tajrish", "sku": "DRK-002", "quantity": "-2", "reason": "LOSS", "note": "شکستن بطری هنگام چیدمان"}
+  ]
+}

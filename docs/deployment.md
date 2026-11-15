@@ -57,3 +57,41 @@ What the configuration does:
    docker run --rm -v certbot-www:/var/www/certbot -v letsencrypt:/etc/letsencrypt \
      certbot/certbot renew --quiet && docker compose -f docker-compose.prod.yml exec web nginx -s reload
    ```
+
+## 4. Logs, request IDs and error monitoring
+
+- Every service logs to standard output; read the logs with `docker compose -f docker-compose.prod.yml logs -f backend` (or `worker`, `beat`, `web`).
+- In production Django writes one JSON object per line: `time`, `level`, `logger`, `message`, `request_id`.
+- Nginx creates a unique ID for every request (`$request_id`), writes it in its access log and passes it to Django as `X-Request-ID`. Django adds it to its log lines and returns it in the `X-Request-ID` response header. When a user reports an error, ask for that header (browser developer tools → Network) and search the logs for it.
+- Request bodies are never logged, so passwords and tokens do not end up in logs.
+- Set `SENTRY_DSN` to send errors from Django and Celery to Sentry. Personal data is not sent (`send_default_pii=False`).
+
+## 5. Backups
+
+```bash
+# Daily backup at 02:30, keeping 14 days (crontab -e on the server):
+30 2 * * * cd /srv/inventory && COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.production" scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+- Backups are compressed SQL dumps in `backups/` (ignored by Git). Copy them to another machine or object storage as well; a backup on the same disk does not survive a disk failure.
+- Media files (exports, imports) live in the `media` volume. Exports can be regenerated, so they are not part of the database backup.
+
+### Restore test
+
+A backup that has never been restored is not a backup. Restore into a scratch database regularly:
+
+```bash
+TARGET_DB=restore_check scripts/restore.sh backups/inventory-YYYYmmdd-HHMMSS.sql.gz
+docker compose exec -T db psql -U inventory -d restore_check -c "select count(*) from inventory_stockmovement"
+docker compose exec -T db dropdb -U inventory restore_check
+```
+
+Tested on 2026-11-15 with the development database: 12,006 movements, 2,004 products and 3 users were identical after the restore.
+
+### Full restore
+
+```bash
+docker compose -f docker-compose.prod.yml stop backend worker beat
+COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.production" scripts/restore.sh backups/<file>.sql.gz
+docker compose -f docker-compose.prod.yml start backend worker beat
+```

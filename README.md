@@ -54,3 +54,15 @@ python manage.py spectacular --validate --fail-on-warn --file schema.yml
 # frontend/
 npm run lint && npm run typecheck && npm run i18n:check && npm run build
 ```
+
+## Production
+
+The production stack runs Gunicorn behind Nginx, with Celery worker and beat, PostgreSQL and Redis. Only Nginx publishes a port.
+
+```bash
+cp .env.production.example .env.production      # set real secrets, host and email settings
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+docker compose -f docker-compose.prod.yml ps    # backend must become "healthy"
+```
+
+HTTPS, backups, updates and troubleshooting are described in [docs/deployment.md](docs/deployment.md).

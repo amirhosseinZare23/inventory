@@ -27,6 +27,10 @@ X_FRAME_OPTIONS = "DENY"
 # The health check is called by Docker over plain HTTP inside the network.
 SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
 
+# Static files are collected into the image and served by Nginx from a shared volume.
+STATIC_ROOT = config("STATIC_ROOT", default=str(BASE_DIR / "staticfiles"))  # noqa: F405
+MEDIA_ROOT = config("MEDIA_ROOT", default=str(BASE_DIR / "media"))  # noqa: F405
+
 # Real email in production (SMTP settings from the environment).
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = config("EMAIL_HOST", default="localhost")

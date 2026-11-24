@@ -1,0 +1,78 @@
+{
+  "start": "Tour",
+  "progress": "Step {{current}} of {{total}}",
+  "next": "Next",
+  "back": "Back",
+  "skip": "Skip tour",
+  "finish": "Finish",
+  "steps": {
+    "welcome": {
+      "title": "Welcome to Inventory Management",
+      "body": "This short tour shows where everything is. It only points at things and changes nothing. You can leave at any time with Skip tour or the Esc key."
+    },
+    "organization": {
+      "title": "Your organization",
+      "body": "Everything you see belongs to the organization selected here. If you work for more than one, switch between them here; data never mixes between organizations."
+    },
+    "language": {
+      "title": "Language",
+      "body": "Switch between Persian and English at any time. The page turns right-to-left for Persian and shows Solar Hijri dates; your choice is saved in your profile."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "body": "The bell shows a number when something needs attention, for example a product that fell below its minimum stock or a finished Excel export."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "body": "Key numbers at a glance: low-stock products, purchases waiting for approval or delivery, and sales waiting to be dispatched. Click a card to open the list behind it."
+    },
+    "inventory": {
+      "title": "Inventory",
+      "body": "How much of each product is in each warehouse. Filter by warehouse, and record a stock adjustment for counts, damage or loss."
+    },
+    "lowStock": {
+      "title": "Low stock",
+      "body": "Products whose total stock is below their minimum. The number next to the menu item tells you how many need reordering."
+    },
+    "movements": {
+      "title": "Stock movements",
+      "body": "The complete history of every change in stock: purchases received, sales dispatched, transfers and adjustments. It can never be edited."
+    },
+    "purchases": {
+      "title": "Purchase orders",
+      "body": "Buy from suppliers: draft, submit for approval, approve, then receive the goods, all at once or in several deliveries. Stock increases only when goods are received."
+    },
+    "sales": {
+      "title": "Sales orders",
+      "body": "Sell to customers: draft, confirm (stock is checked), then dispatch. Stock decreases at dispatch and can never go below zero."
+    },
+    "transfers": {
+      "title": "Transfers between warehouses",
+      "body": "Move goods from one warehouse to another. Shipping takes them out of the source; receiving puts them into the destination."
+    },
+    "catalog": {
+      "title": "Products and base data",
+      "body": "Products, categories, units, warehouses, suppliers and customers are set up here. Products measured by weight accept quantities such as 2.750 kg."
+    },
+    "reports": {
+      "title": "Reports",
+      "body": "Inventory value, stock movements, purchases and sales over any period, each with an Export to Excel button."
+    },
+    "audit": {
+      "title": "Audit log",
+      "body": "Who did what and when, with the values before and after each change. Only owners and admins see it."
+    },
+    "members": {
+      "title": "Members",
+      "body": "Invite colleagues and give each a role: owner, admin, manager, operator or viewer. The role decides which buttons they see."
+    },
+    "profile": {
+      "title": "Your profile",
+      "body": "Change your name, your preferred language and your password here."
+    },
+    "finish": {
+      "title": "That's it",
+      "body": "You can start this tour again at any time with this button. The user manual (PDF and Word, in Persian and English) explains every workflow step by step."
+    }
+  }
+}

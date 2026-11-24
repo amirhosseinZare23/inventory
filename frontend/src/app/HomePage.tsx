@@ -44,7 +44,7 @@ export function HomePage() {
   return (
     <section className="space-y-6">
       <h1 className="text-2xl font-bold">{t("title")}</h1>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div data-tour="dashboard-cards" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {canSeeReports && (
           <Card title={t("inventoryValue")} value={formatMoney(d?.inventory_value ?? "0", lang)} to="/reports" />
         )}

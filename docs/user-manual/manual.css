@@ -1,0 +1,193 @@
+/* Print styles for the user manual (PDF through headless Chrome). */
+
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../../frontend/node_modules/vazirmatn/fonts/webfonts/Vazirmatn-Regular.woff2") format("woff2");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../../frontend/node_modules/vazirmatn/fonts/webfonts/Vazirmatn-Bold.woff2") format("woff2");
+  font-weight: 700;
+}
+
+@page {
+  size: A4;
+  margin: 18mm 16mm 20mm;
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font: 9pt "Vazirmatn", sans-serif;
+    color: #6b7280;
+  }
+}
+html[lang="fa"] {
+  /* Persian page numbers in the footer, read right to left: "۲ از ۲۴". */
+  page: persian;
+}
+@page persian {
+  @bottom-center {
+    content: counter(page, persian) " از " counter(pages, persian);
+    font: 9pt "Vazirmatn", sans-serif;
+    color: #6b7280;
+  }
+}
+@page persian:first {
+  @bottom-center { content: none; }
+}
+@page :first {
+  @bottom-center { content: none; }
+}
+
+html {
+  font: 10.5pt/1.65 "Vazirmatn", "Segoe UI", Roboto, sans-serif;
+  color: #111827;
+}
+html[lang="en"] {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Vazirmatn", sans-serif;
+}
+body {
+  margin: 0;
+}
+
+/* Title page */
+header#title-block-header {
+  padding-top: 85mm;
+  padding-bottom: 6mm;
+  border-bottom: 4px solid #2563eb;
+  break-after: page;
+}
+header#title-block-header .title {
+  font-size: 30pt;
+  line-height: 1.3;
+  margin: 0 0 6mm;
+  color: #1e3a8a;
+}
+header#title-block-header .subtitle {
+  font-size: 14pt;
+  color: #4b5563;
+  margin: 0;
+}
+
+/* Table of contents */
+nav#TOC {
+  break-after: page;
+}
+nav#TOC::before {
+  content: var(--toc-title, "Contents");
+  display: block;
+  font-size: 18pt;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin-bottom: 4mm;
+}
+html[lang="fa"] nav#TOC::before {
+  content: "فهرست مطالب";
+}
+nav#TOC ul {
+  list-style: none;
+  padding-inline-start: 0;
+  margin: 0;
+}
+nav#TOC ul ul {
+  padding-inline-start: 6mm;
+  font-size: 9.5pt;
+  color: #374151;
+}
+nav#TOC a {
+  color: inherit;
+  text-decoration: none;
+}
+nav#TOC > ul > li {
+  margin-top: 1.5mm;
+  font-weight: 600;
+}
+nav#TOC > ul > li li {
+  font-weight: 400;
+}
+
+h1 {
+  font-size: 18pt;
+  color: #1e3a8a;
+  border-bottom: 1.5px solid #bfdbfe;
+  padding-bottom: 1.5mm;
+  margin: 0 0 4mm;
+  break-before: page;
+  break-after: avoid;
+}
+h2 {
+  font-size: 13pt;
+  color: #1e40af;
+  margin: 6mm 0 2mm;
+  break-after: avoid;
+}
+h3 {
+  font-size: 11pt;
+  break-after: avoid;
+}
+p, li {
+  orphans: 3;
+  widows: 3;
+}
+
+figure {
+  margin: 4mm 0;
+  text-align: center;
+  break-inside: avoid;
+}
+figure img {
+  max-width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+}
+figcaption {
+  font-size: 9pt;
+  color: #6b7280;
+  margin-top: 1mm;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0;
+  font-size: 9.5pt;
+  break-inside: auto;
+}
+tr {
+  break-inside: avoid;
+}
+th, td {
+  border: 1px solid #d1d5db;
+  padding: 1.5mm 2mm;
+  text-align: start;
+  vertical-align: top;
+}
+th {
+  background: #eff6ff;
+}
+
+code {
+  font-family: "DejaVu Sans Mono", Consolas, monospace;
+  font-size: 0.9em;
+  background: #f3f4f6;
+  padding: 0 1mm;
+  border-radius: 2px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+pre {
+  background: #f3f4f6;
+  padding: 2.5mm 3mm;
+  border-radius: 3px;
+  white-space: pre-wrap;
+  direction: ltr;
+  text-align: left;
+  break-inside: avoid;
+}
+pre code {
+  background: none;
+  padding: 0;
+}
+
+a {
+  color: #1d4ed8;
+}

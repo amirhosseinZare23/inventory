@@ -33,6 +33,7 @@ Then follow the phase files. Do not skip ahead: later phases depend on earlier o
 | 10 | [phase-10-async.md](phases/phase-10-async.md) | `feature/async` | Celery, Redis, notifications, exports, caching |
 | 11 | [phase-11-quality.md](phases/phase-11-quality.md) | `feature/quality` | Integration tests, performance, security, final API docs |
 | 12 | [phase-12-deployment.md](phases/phase-12-deployment.md) | `feature/deployment` | Production Docker, Nginx, CI. **Release v3.0.0** |
+| 13 | [phase-13-user-guide.md](phases/phase-13-user-guide.md) | `feature/user-guide` | In-app tour (fa/en), user manual as PDF and DOCX |
 
 ## How each commit is described
 
@@ -95,4 +96,5 @@ Phase 9   [x] 9.1  [x] 9.2  [x] 9.3  [x] 9.4  [x] 9.5              -> tag v2.0.0
 Phase 10  [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6
 Phase 11  [x] 11.1 [x] 11.2 [x] 11.3 [x] 11.4 [x] 11.5 [x] 11.6
 Phase 12  [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6    -> tag v3.0.0
+Phase 13  [x] 13.1 [ ] 13.2
 ```

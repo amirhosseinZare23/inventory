@@ -54,10 +54,11 @@ Manual: open http://localhost:8080 in a private window, log in; the tour starts.
 Changes
 
 - `docs/user-manual/en.md` and `docs/user-manual/fa.md`: the user manual, same structure in both languages: getting started, roles, screen tour, dashboard, catalog, inventory, purchases, sales, transfers, reports, administration, a guided walkthrough with the grocery sample data, tips and troubleshooting. Persian uses the same terms as the interface (`frontend/src/locales/fa/`).
-- `docs/user-manual/manual.css`: print styles; Vazirmatn for Persian, right-to-left layout, A4 pages.
-- `scripts/build-manual.sh`: builds `docs/user-manual/build/user-manual-{en,fa}.{docx,pdf}`.
-  - DOCX: `pandoc` (with `dir: rtl` for Persian so Word lays it out right to left).
+- `docs/user-manual/manual.css`: print styles; Vazirmatn for Persian, right-to-left layout, A4 pages, page numbers (Persian digits in the Persian manual).
+- `scripts/capture-screenshots.mjs`: takes the screenshots in `docs/user-manual/images/{fa,en}/` from a running stack with the grocery sample data. It drives headless Chrome through the DevTools protocol (no npm package), logs in through the API, and paces its logins and token refreshes to stay under the auth rate limit.
+- `scripts/build-manual.py` (standard library only): builds `docs/user-manual/build/user-manual-{en,fa}.{pdf,docx}`.
   - PDF: `pandoc` to standalone HTML, then headless Chrome `--print-to-pdf`.
+  - DOCX: `pandoc` (`dir: rtl` for Persian), then a post-processing step for what pandoc 2.5 gets wrong or leaves out: properties in schema order (Word is strict about it), real table grids at full width, A4 pages, right-to-left tables and the Vazirmatn font for Persian.
 - The built files are committed so a user can download them without tools.
 - `README.md`: a *User manual* section linking the four files.
 
@@ -69,7 +70,8 @@ Rules
 Verify
 
 ```bash
-scripts/build-manual.sh
+node scripts/capture-screenshots.mjs     # stack running with seed_grocery loaded
+python3 scripts/build-manual.py
 ls -l docs/user-manual/build/
 ```
 

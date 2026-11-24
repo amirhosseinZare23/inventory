@@ -63,6 +63,19 @@ docker build --network host \
   --build-arg REQUIREMENTS=development -t inventory-backend backend
 ```
 
+## User manual
+
+A user manual with screenshots, in Persian and English, for people who use the application:
+
+| | PDF | Word |
+|---|---|---|
+| فارسی | [user-manual-fa.pdf](docs/user-manual/build/user-manual-fa.pdf) | [user-manual-fa.docx](docs/user-manual/build/user-manual-fa.docx) |
+| English | [user-manual-en.pdf](docs/user-manual/build/user-manual-en.pdf) | [user-manual-en.docx](docs/user-manual/build/user-manual-en.docx) |
+
+Inside the application, the **Tour** button in the top bar starts a guided tour of the screen in the current language; it also starts by itself on the first visit.
+
+The sources are `docs/user-manual/{en,fa}.md`. After changing them, rebuild with `python3 scripts/build-manual.py` (needs pandoc and Google Chrome); refresh the screenshots first with `node scripts/capture-screenshots.mjs` when the interface changed.
+
 ## Checks before every commit
 
 ```bash
@@ -101,3 +114,4 @@ HTTPS, backups, updates, rollback and troubleshooting: [docs/deployment.md](docs
 | [docs/performance-notes.md](docs/performance-notes.md) | Query analysis and indexes |
 | [docs/deployment.md](docs/deployment.md) | Production deployment and operations |
 | [docs/postman.md](docs/postman.md) | Using the API with Postman |
+| [docs/user-manual/](docs/user-manual/) | User manual sources (Persian and English) and the built PDF and DOCX files |
